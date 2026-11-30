@@ -168,3 +168,12 @@ test('repositori hanya memuat data simulasi', async () => {
   assert.ok(s.tabel.sekolah.baris.every((r) => r[0].startsWith('99')));
   assert.equal(existsSync(new URL('../situs/data/publik.json', import.meta.url)), false);
 });
+
+test('nama sekolah kembar tidak pernah ditebak', async () => {
+  const { cariSekolah, labelSekolah } = await import('../situs/assets/js/layanan/cari.js');
+  const r = [{ npsn: '99000001', nama: 'MI Contoh' }, { npsn: '99000002', nama: 'MI Contoh' }, { npsn: '99000003', nama: 'SD Lain' }];
+  assert.equal(cariSekolah(r, 'mi contoh'), null);
+  for (const x of r) { assert.equal(cariSekolah(r, labelSekolah(x)), x); assert.equal(cariSekolah(r, x.npsn), x); }
+  assert.equal(cariSekolah(r, 'sd lain'), r[2]);
+  assert.equal(cariSekolah(r, '(99000009)'), null);
+});

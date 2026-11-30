@@ -7,6 +7,7 @@ import { nilaiIndikatorSemua } from '../../layanan/rekap.js';
 import { simulasiRehab } from '../../layanan/simulasi.js';
 import { INDIKATOR, JENIS_RUANG, KOMPONEN_BOS, KONDISI } from '../../inti/acuan.js';
 import { simulasi } from '../../inti/data.js';
+import { labelSekolah, cariSekolah } from '../../layanan/cari.js';
 import { angka, persen, rupiah, rupiahRingkas, tanggal, tahunAjaran, hariIni, nilaiIndikator } from '../../inti/format.js';
 
 const JENIS = [['ringkas', 'Laporan eksekutif'], ['sarpras', 'Laporan sarana prasarana'], ['guru', 'Laporan guru'], ['bos', 'Laporan dana BOS'], ['sekolah', 'Profil sekolah']];
@@ -52,7 +53,7 @@ const ISI = {
   },
   sekolah(c) {
     const r = c.b.rekap(c.tahun).find((x) => x.npsn === npsn);
-    if (!r) return { judul: 'Profil Sekolah', isi: html`<p>Ketik nama atau NPSN sekolah pada isian di atas.</p>` };
+    if (!r) return { judul: 'Profil Sekolah', isi: html`<p>Ketik nama atau NPSN pada isian di atas, lalu pilih dari daftar. Nama yang dipakai beberapa sekolah harus dipilih beserta NPSN-nya.</p>` };
     const riw = c.riwayat.map((t) => [t, c.b.rekap(t).find((x) => x.npsn === npsn) ?? {}]);
     return { judul: `Profil ${r.nama}`, isi: html`<h2>1. Identitas</h2>${teks(['Uraian', 'Keterangan'], [['NPSN', r.npsn], ['Alamat', [r.alamat, `Kecamatan ${r.kecamatan}`].filter(Boolean).join(', ')], ['Status', r.status], ['Akreditasi', AKR[r.akreditasi]], ['Kepala sekolah', r.kepsek], ['Akses', r.akses], ['Status lahan', r.fasilitas?.lahan ?? '–'], ['Listrik', r.fasilitas?.listrik ?? '–'], ['Internet', r.fasilitas?.internet ?? '–'], ['Air bersih', r.fasilitas?.air ?? '–']])}
       <h2>2. Murid</h2>${tb(['Kelas', ...[1, 2, 3, 4, 5, 6].map(String), 'Jumlah'], r.murid ? [['Laki-laki', ...r.murid.kelas.map((k) => angka(k.l)), angka(r.murid.l)], ['Perempuan', ...r.murid.kelas.map((k) => angka(k.p)), angka(r.murid.p)], ['Rombel', ...r.murid.kelas.map((k) => angka(k.rombel)), angka(r.murid.rombel)]] : [])}
@@ -67,7 +68,7 @@ mulaiDasbor({
   tombol: () => html`<button class="tombol utama" type="button" id="cetak">Cetak atau simpan PDF</button>`,
   render(c) {
     const l = ISI[jenis](c), p = c.p;
-    return html`<div class="pemilih jangan-cetak"><div class="isian"><label for="j">Jenis laporan</label><select id="j">${opsi(JENIS, jenis)}</select></div>${jenis === 'sekolah' ? html`<div class="isian"><label for="s">Sekolah</label><input id="s" type="text" list="ds" value="${c.b.rekap(c.tahun).find((r) => r.npsn === npsn)?.nama ?? ''}" placeholder="Nama atau NPSN"><datalist id="ds">${c.b.rekap(c.tahun).map((r) => html`<option value="${r.nama}">${r.npsn}</option>`)}</datalist></div>` : ''}</div>
+    return html`<div class="pemilih jangan-cetak"><div class="isian"><label for="j">Jenis laporan</label><select id="j">${opsi(JENIS, jenis)}</select></div>${jenis === 'sekolah' ? html`<div class="isian"><label for="s">Sekolah</label><input id="s" type="text" list="ds" value="${c.b.rekap(c.tahun).filter((r) => r.npsn === npsn).map(labelSekolah)[0] ?? ''}" placeholder="Nama atau NPSN"><datalist id="ds">${c.b.rekap(c.tahun).map((r) => html`<option value="${labelSekolah(r)}">Kecamatan ${r.kecamatan}</option>`)}</datalist></div>` : ''}</div>
     <article class="a4"><header class="kop-surat"><img src="${aset('logoDaerah')}" alt=""><div><span>Pemerintah ${p.nama_daerah}</span><b>${p.nama_dinas}</b><span>${p.nama_bidang}</span><small>${[p.alamat, p.kontak].join('. ')}</small></div></header>
       ${simulasi || p.simulasi === 'Ya' ? html`<p class="cap-simulasi">DATA SIMULASI. Tidak untuk dipakai sebagai dasar keputusan.</p>` : ''}
       <h1>${l.judul}</h1><p class="sub">${jenis === 'sekolah' ? '' : `${c.wilayah}${c.f.st ? `, sekolah ${c.f.st.toLowerCase()}` : ''}. `}Tahun ajaran ${tahunAjaran(c.tahun)}</p>${l.isi}
@@ -77,6 +78,6 @@ mulaiDasbor({
     $('#cetak', el).addEventListener('click', () => window.print());
     const simpan = () => { const u = new URL(location.href); u.searchParams.set('jenis', jenis); if (npsn && jenis === 'sekolah') u.searchParams.set('npsn', npsn); else u.searchParams.delete('npsn'); history.replaceState(null, '', u); ulang(); };
     $('#j', el).addEventListener('change', (e) => { jenis = e.target.value; simpan(); });
-    $('#s', el)?.addEventListener('change', (e) => { const v = e.target.value.trim().toLowerCase(), r = c.b.rekap(c.tahun).find((x) => x.npsn === v || x.nama.toLowerCase() === v); npsn = r?.npsn ?? ''; simpan(); });
+    $('#s', el)?.addEventListener('change', (e) => { const r = cariSekolah(c.b.rekap(c.tahun), e.target.value); npsn = r?.npsn ?? ''; simpan(); });
   },
 });
