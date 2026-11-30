@@ -32,7 +32,7 @@ function doPost(e) {
     if (sesi.wajibGanti) throw galat_('GANTI_SANDI', 'Ganti sandi awal Anda sebelum melanjutkan.');
 
     switch (p.aksi) {
-      case 'data': return dataLengkap_();
+      case 'data': return dataLengkap_(p.segar === true);
       case 'tlSimpan': return tlSimpan_(sesi, p.isi);
       case 'tlCatatan': return tlCatatan_(sesi, p.id, p.teks);
       case 'tlHapus': return tlHapus_(sesi, p.id);
@@ -201,7 +201,9 @@ function buku_() {
   if (bukuSimpan_) return bukuSimpan_;
   const id = PropertiesService.getScriptProperties().getProperty('ID_SPREADSHEET');
   if (!id) throw galat_('BELUM_SIAP', 'Spreadsheet belum disiapkan. Jalankan menu Papan Data SD > 1. Siapkan semua tab.');
-  bukuSimpan_ = SpreadsheetApp.openById(id);
+  // Utamakan spreadsheet tempat skrip ini menempel, supaya izin sempit (currentonly) cukup.
+  const aktif = SpreadsheetApp.getActiveSpreadsheet();
+  bukuSimpan_ = aktif && aktif.getId() === id ? aktif : SpreadsheetApp.openById(id);
   return bukuSimpan_;
 }
 // Dipanggil setiap menu, supaya menu pada salinan spreadsheet tidak pernah menulis ke aslinya.
@@ -241,6 +243,7 @@ function nilai_(v, kolom) {
   }
   if (kolom.t === 'pilihan') {
     if (s === '') return kolom.bawaan || '';
+    if (kolom.pilihan.indexOf(s) >= 0) return s;
     const cocok = kolom.pilihan.filter(function (p) { return rapi_(p) === rapi_(s); })[0];
     return cocok || s;
   }
@@ -274,20 +277,20 @@ function bacaObjek_(nama) {
   });
 }
 
-function dataLengkap_() {
-  const tabel = {};
-  Object.keys(SKEMA).forEach(function (n) { if (SKEMA[n].jenis !== 'rahasia') tabel[n] = bacaTabel_(n); });
-  return { dibuat: waktu_(), sumber: 'spreadsheet', tautan: buku_().getUrl(), tabel: tabel };
+function dataLengkap_(segar) {
+  const d = tabelData_(segar), tabel = d.tabel;
+  ['pengaturan', 'tindak_lanjut'].forEach(function (n) { tabel[n] = bacaTabel_(n); });
+  return { dibuat: d.waktu, sumber: 'spreadsheet', tautan: buku_().getUrl(), tabel: tabel };
 }
 
 // Daftar putih kolom publik ada di skema. Yang tidak disebut di sana tidak pernah keluar.
 function dataPublik_() {
-  const tabel = {};
-  Object.keys(SKEMA).forEach(function (n) { if (SKEMA[n].publik || n === 'mutu') tabel[n] = bacaTabel_(n); });
+  const d = tabelData_(false), tabel = d.tabel;
+  tabel.pengaturan = bacaTabel_('pengaturan');
   const atur = {};
   tabel.pengaturan.baris.forEach(function (b) { atur[b[0]] = b[1]; });
   const hasil = saringPublik_(tabel, atur);
-  return { dibuat: waktu_(), sumber: 'spreadsheet', tabel: hasil };
+  return { dibuat: d.waktu, sumber: 'spreadsheet', tabel: hasil };
 }
 
 function saringPublik_(tabel, atur) {
@@ -458,6 +461,68 @@ function simpanPengaturan_(sesi, isi) {
 }
 
 
+// ==================== Salinan.gs ====================
+// Salinan siap kirim: seluruh tab data disimpan sebagai JSON di tab tersembunyi, supaya
+// API membaca satu tab, bukan belasan. Pengaturan dan Tindak Lanjut selalu dibaca langsung.
+// Salinan dianggap basi bila ada edit sesudahnya, atau umurnya melewati batas (untuk
+// perubahan yang tidak memicu onEdit, misalnya impor berkas).
+
+const TAB_SALINAN = 'Salinan';
+const UMUR_SALINAN = 3600000; // 1 jam
+const PANJANG_SEL = 45000; // batas Google 50.000 karakter per sel
+
+function tandaiBasi_() {
+  PropertiesService.getScriptProperties().setProperty('BASI', String(Date.now()));
+}
+
+// Pemicu sederhana: berjalan otomatis pada setiap edit manual, tanpa izin tambahan.
+function onEdit() { tandaiBasi_(); }
+
+function namaData_() {
+  return Object.keys(SKEMA).filter(function (n) { return SKEMA[n].jenis === 'data'; });
+}
+
+function bacaSalinan_() {
+  const t = buku_().getSheetByName(TAB_SALINAN);
+  const n = t ? t.getLastRow() : 0;
+  if (n < 2) return null;
+  try {
+    const sel = t.getRange(1, 1, n, 1).getValues().map(function (r) { return String(r[0]).slice(1); });
+    const kepala = JSON.parse(sel[0]);
+    const basi = Number(PropertiesService.getScriptProperties().getProperty('BASI') || 0);
+    if (kepala.sidik !== SIDIK_SKEMA || kepala.pada <= basi || Date.now() - kepala.pada > UMUR_SALINAN) return null;
+    const isi = sel.slice(1).join('');
+    // Panjang berbeda berarti sedang ditulis proses lain.
+    if (isi.length !== kepala.panjang) return null;
+    return { waktu: kepala.waktu, tabel: JSON.parse(isi) };
+  } catch (x) { return null; }
+}
+
+function susunSalinan_() {
+  const pada = Date.now(), waktu = waktu_(), tabel = {};
+  namaData_().forEach(function (n) { tabel[n] = bacaTabel_(n); });
+  const t = buku_().getSheetByName(TAB_SALINAN);
+  const kunci = LockService.getScriptLock();
+  // Gagal menyimpan salinan tidak boleh menggagalkan permintaan.
+  if (t && kunci.tryLock(3000)) {
+    try {
+      const isi = JSON.stringify(tabel), sel = [];
+      for (let i = 0; i < isi.length; i += PANJANG_SEL) sel.push(['~' + isi.slice(i, i + PANJANG_SEL)]);
+      sel.unshift(['~' + JSON.stringify({ pada: pada, waktu: waktu, sidik: SIDIK_SKEMA, panjang: isi.length })]);
+      t.clear();
+      if (t.getMaxRows() < sel.length) t.insertRowsAfter(t.getMaxRows(), sel.length - t.getMaxRows());
+      t.getRange(1, 1, sel.length, 1).setNumberFormat('@').setValues(sel);
+      SpreadsheetApp.flush();
+    } catch (x) { console.error(x && x.stack ? x.stack : x); } finally { kunci.releaseLock(); }
+  }
+  return { waktu: waktu, tabel: tabel };
+}
+
+function tabelData_(segar) {
+  return (segar ? null : bacaSalinan_()) || susunSalinan_();
+}
+
+
 // ==================== Menu.gs ====================
 // Menu "Papan Data SD" di dalam spreadsheet.
 
@@ -505,6 +570,8 @@ function siapkanTab() {
     if (kunci.indexOf(p[0]) < 0) tambahBaris_('pengaturan', { kunci: p[0], nilai: p[1], keterangan: p[2] });
   });
   ['pengguna', 'catatan'].forEach(function (n) { tab_(n).hideSheet(); });
+  (b.getSheetByName(TAB_SALINAN) || b.insertSheet(TAB_SALINAN)).hideSheet();
+  tandaiBasi_();
   kunciRahasia_();
   b.toast('Semua tab siap dipakai.', 'Papan Data SD');
 }
@@ -512,6 +579,7 @@ function siapkanTab() {
 // Memeriksa isi seluruh tab data dan menuliskan hasilnya ke tab "Hasil Periksa".
 function periksaData() {
   pakaiAktif_();
+  tandaiBasi_();
   const hasil = [], T = {};
   Object.keys(SKEMA).forEach(function (n) { if (SKEMA[n].jenis === 'data') T[n] = bacaObjek_(n); });
   const npsn = {}, kec = {};
@@ -616,7 +684,7 @@ function ubahAktif() {
 // BERKAS TURUNAN. Jangan diubah langsung.
 // Sumber: situs/assets/js/inti/skema.js. Perbarui dengan: npm run skema-gs
 
-const SIDIK_SKEMA = '038e3e15e990';
+const SIDIK_SKEMA = '4887881fedbb';
 
 const SKEMA = {
  "kecamatan": {

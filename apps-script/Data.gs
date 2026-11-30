@@ -7,7 +7,9 @@ function buku_() {
   if (bukuSimpan_) return bukuSimpan_;
   const id = PropertiesService.getScriptProperties().getProperty('ID_SPREADSHEET');
   if (!id) throw galat_('BELUM_SIAP', 'Spreadsheet belum disiapkan. Jalankan menu Papan Data SD > 1. Siapkan semua tab.');
-  bukuSimpan_ = SpreadsheetApp.openById(id);
+  // Utamakan spreadsheet tempat skrip ini menempel, supaya izin sempit (currentonly) cukup.
+  const aktif = SpreadsheetApp.getActiveSpreadsheet();
+  bukuSimpan_ = aktif && aktif.getId() === id ? aktif : SpreadsheetApp.openById(id);
   return bukuSimpan_;
 }
 // Dipanggil setiap menu, supaya menu pada salinan spreadsheet tidak pernah menulis ke aslinya.
@@ -47,6 +49,7 @@ function nilai_(v, kolom) {
   }
   if (kolom.t === 'pilihan') {
     if (s === '') return kolom.bawaan || '';
+    if (kolom.pilihan.indexOf(s) >= 0) return s;
     const cocok = kolom.pilihan.filter(function (p) { return rapi_(p) === rapi_(s); })[0];
     return cocok || s;
   }
@@ -80,20 +83,20 @@ function bacaObjek_(nama) {
   });
 }
 
-function dataLengkap_() {
-  const tabel = {};
-  Object.keys(SKEMA).forEach(function (n) { if (SKEMA[n].jenis !== 'rahasia') tabel[n] = bacaTabel_(n); });
-  return { dibuat: waktu_(), sumber: 'spreadsheet', tautan: buku_().getUrl(), tabel: tabel };
+function dataLengkap_(segar) {
+  const d = tabelData_(segar), tabel = d.tabel;
+  ['pengaturan', 'tindak_lanjut'].forEach(function (n) { tabel[n] = bacaTabel_(n); });
+  return { dibuat: d.waktu, sumber: 'spreadsheet', tautan: buku_().getUrl(), tabel: tabel };
 }
 
 // Daftar putih kolom publik ada di skema. Yang tidak disebut di sana tidak pernah keluar.
 function dataPublik_() {
-  const tabel = {};
-  Object.keys(SKEMA).forEach(function (n) { if (SKEMA[n].publik || n === 'mutu') tabel[n] = bacaTabel_(n); });
+  const d = tabelData_(false), tabel = d.tabel;
+  tabel.pengaturan = bacaTabel_('pengaturan');
   const atur = {};
   tabel.pengaturan.baris.forEach(function (b) { atur[b[0]] = b[1]; });
   const hasil = saringPublik_(tabel, atur);
-  return { dibuat: waktu_(), sumber: 'spreadsheet', tabel: hasil };
+  return { dibuat: d.waktu, sumber: 'spreadsheet', tabel: hasil };
 }
 
 function saringPublik_(tabel, atur) {

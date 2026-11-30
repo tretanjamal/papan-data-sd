@@ -8,7 +8,7 @@ import { SKEMA, PILIHAN_TL } from '../situs/assets/js/inti/skema.js';
 import { ACUAN, PROFIL_BAWAAN } from '../situs/assets/js/inti/acuan.js';
 
 const FOLDER = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'apps-script');
-const BERKAS = ['Kode', 'Akun', 'Data', 'Menu'];
+const BERKAS = ['Kode', 'Akun', 'Data', 'Salinan', 'Menu'];
 const baca = (n) => readFileSync(resolve(FOLDER, n), 'utf8').replaceAll('\r\n', '\n');
 
 // Sidik jari kode dan skema. Dipakai memastikan Apps Script yang terpasang bukan versi lama.

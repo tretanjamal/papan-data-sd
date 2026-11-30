@@ -33,8 +33,8 @@
 
 ## Batas yang perlu diketahui
 
-- Saat berjalan sebagai aplikasi web, Google tidak menyediakan `getActiveSpreadsheet()` ([dokumentasi](https://developers.google.com/apps-script/guides/bound)). Skrip membuka spreadsheet lewat ID, sehingga memerlukan izin `spreadsheets` penuh atas akun pemasang. Pakai akun Google khusus yang tidak menyimpan spreadsheet lain.
-- Kode belum pernah dijalankan di server Google oleh pembuatnya. Uji otomatis memakai tiruan, dan `alat/sambung.mjs` memeriksa pemasangan yang sebenarnya.
+- Izin skrip dibatasi `spreadsheets.currentonly`. [Dokumentasi Google](https://developers.google.com/apps-script/guides/bound) menyatakan `getActiveSpreadsheet()` tidak tersedia di aplikasi web, tetapi pada pemasangan uji 30 November 2026 fungsi itu berjalan. Bila Google kelak menutupnya, cadangan `openById` di kode memerlukan izin `spreadsheets` penuh.
+- API membaca tab tersembunyi *Salinan*, yang disusun ulang setelah ada edit, setelah satu jam, atau saat tombol segarkan ditekan. Pengaturan dan Tindak Lanjut selalu dibaca langsung. Impor berkas tidak memicu edit: jalankan **Siapkan semua tab** sesudahnya, karena *Ganti spreadsheet* juga membuang tab Pengguna, Log, dan Salinan.
 - Editor spreadsheet dapat membaca semua data dan mengubah Apps Script. Batasi jumlahnya.
 - Apps Script tidak mengetahui alamat IP, jadi penguncian berlaku per username. Orang iseng dapat mengunci akun orang lain selama 15 menit.
 - Sesi berlaku paling lama 6 jam (batas CacheService).

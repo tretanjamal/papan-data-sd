@@ -1,7 +1,7 @@
 // BERKAS TURUNAN. Jangan diubah langsung.
 // Sumber: situs/assets/js/inti/skema.js. Perbarui dengan: npm run skema-gs
 
-const SIDIK_SKEMA = '038e3e15e990';
+const SIDIK_SKEMA = '4887881fedbb';
 
 const SKEMA = {
  "kecamatan": {

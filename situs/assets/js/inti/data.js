@@ -152,7 +152,7 @@ export async function muatLengkap({ paksa = false } = {}) {
     // Tembolok hanya berlaku untuk akun yang memuatnya.
     if (simpan && simpan.pemilik === pemilik && Date.now() - simpan.pada < UMUR_TEMBOLOK) d = simpan.isi;
     else {
-      d = await api('data');
+      d = await api('data', { segar: paksa });
       await tembolokTulis({ pemilik, pada: Date.now(), isi: d });
     }
   }

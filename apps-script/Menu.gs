@@ -44,6 +44,8 @@ function siapkanTab() {
     if (kunci.indexOf(p[0]) < 0) tambahBaris_('pengaturan', { kunci: p[0], nilai: p[1], keterangan: p[2] });
   });
   ['pengguna', 'catatan'].forEach(function (n) { tab_(n).hideSheet(); });
+  (b.getSheetByName(TAB_SALINAN) || b.insertSheet(TAB_SALINAN)).hideSheet();
+  tandaiBasi_();
   kunciRahasia_();
   b.toast('Semua tab siap dipakai.', 'Papan Data SD');
 }
@@ -51,6 +53,7 @@ function siapkanTab() {
 // Memeriksa isi seluruh tab data dan menuliskan hasilnya ke tab "Hasil Periksa".
 function periksaData() {
   pakaiAktif_();
+  tandaiBasi_();
   const hasil = [], T = {};
   Object.keys(SKEMA).forEach(function (n) { if (SKEMA[n].jenis === 'data') T[n] = bacaObjek_(n); });
   const npsn = {}, kec = {};

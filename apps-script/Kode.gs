@@ -28,7 +28,7 @@ function doPost(e) {
     if (sesi.wajibGanti) throw galat_('GANTI_SANDI', 'Ganti sandi awal Anda sebelum melanjutkan.');
 
     switch (p.aksi) {
-      case 'data': return dataLengkap_();
+      case 'data': return dataLengkap_(p.segar === true);
       case 'tlSimpan': return tlSimpan_(sesi, p.isi);
       case 'tlCatatan': return tlCatatan_(sesi, p.id, p.teks);
       case 'tlHapus': return tlHapus_(sesi, p.id);

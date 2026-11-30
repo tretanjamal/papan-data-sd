@@ -1,6 +1,6 @@
 # Pemasangan
 
-Siapkan **akun Google khusus milik dinas** untuk aplikasi ini (bukan akun pribadi, bukan akun yang menyimpan spreadsheet lain). Alasannya ada di langkah 3. Aktifkan verifikasi dua langkah.
+Siapkan **akun Google khusus milik dinas** untuk aplikasi ini (bukan akun pribadi, bukan akun yang menyimpan spreadsheet lain). Aktifkan verifikasi dua langkah.
 
 Nama menu Google dan GitHub di bawah dapat sedikit berbeda menurut bahasa dan versi tampilan.
 
@@ -27,7 +27,7 @@ Biarkan berkas berstatus **Dibatasi**. Jangan memakai *Publikasikan ke web* atau
 
 1. Muat ulang halaman spreadsheet. Tunggu beberapa detik, menu **Papan Data SD** muncul di kanan menu Bantuan.
 2. **Papan Data SD > 1. Siapkan semua tab**. Google meminta izin. Pada layar "Google belum memverifikasi aplikasi ini": **Lanjutan > Buka (tidak aman)**. Peringatan itu muncul untuk semua skrip buatan sendiri yang belum diajukan verifikasi ke Google.
-3. Izin yang diminta: melihat, mengedit, membuat, dan menghapus **semua spreadsheet akun tersebut**. Skrip ini hanya membuka satu spreadsheet, tetapi izin yang lebih sempit (*currentonly*) tidak mendukung pembukaan lewat ID, yang diperlukan saat berjalan sebagai aplikasi web. Itulah alasan memakai akun khusus.
+3. Izin yang diminta hanya untuk **spreadsheet tempat skrip dipasang** (*currentonly*). Bila layar izin menyebut *semua spreadsheet Anda*, batalkan dan periksa `appsscript.json`. Akun khusus tetap disarankan supaya data dinas tidak dimiliki akun pribadi.
 4. Setelah muncul "Semua tab siap dipakai", jalankan **2. Periksa data**. Hasilnya harus "Tidak ada masalah".
 
 ## 4. Terbitkan API
