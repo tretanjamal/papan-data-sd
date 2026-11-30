@@ -1,0 +1,28 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "situs",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "alat/server-lokal.mjs",
+        "--awalan"
+      ],
+      "port": 4173,
+      "url": "http://localhost:4173"
+    },
+    {
+      "name": "tiruan",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "alat/server-lokal.mjs",
+        "--tiruan",
+        "--awalan"
+      ],
+      "env": {
+        "PORT": "4174"
+      },
+      "port": 4174
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+/* Layar TV 1280×720 yang diskalakan. Permukaannya papan tulis. */
+html, body { height: 100%; overflow: hidden; background: #0c2821; }
+:root[data-tema='gelap'] { --kertas: #103229; --kertas-2: #0c2821; --garis: #2f5b4e; --garis-2: #1d463b; --kisi: #24503f; --tinta: #f3f7f1; --tinta-2: #cfdfd6; --tinta-3: #a9c2b6; --abu: #4c7265; }
+.panggung { position: fixed; left: 50%; top: 50%; width: 1280px; height: 720px; transform-origin: center; background: var(--kertas); color: var(--tinta); border: 10px solid #a8793c; padding: 22px 34px 18px; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; overflow: hidden; }
+.panggung header { display: flex; justify-content: space-between; align-items: flex-start; font-size: 15px; color: var(--tinta-2); }
+.panggung header b { display: block; color: var(--tinta); font-size: 20px; font-stretch: 114%; font-weight: 700; line-height: 1.2; }
+.panggung header time { font-size: 18px; color: var(--kuning); font-variant-numeric: tabular-nums; }
+.panggung h1 { font-size: 40px; font-stretch: 118%; font-weight: 740; margin: 14px 0 16px; padding-bottom: 12px; border-bottom: 1px solid var(--garis); }
+.panggung .alat { display: none; }
+.panggung .grafik figcaption h3 { font-size: 20px; }
+.panggung .grafik svg text { font-size: 14px; }
+.panggung .grafik svg .nilai { font-size: 15px; }
+.panggung .legenda { font-size: 15px; }
+.butir-kisi { display: grid; grid-template-columns: repeat(3, 1fr); height: 100%; }
+.butir-kisi.tiga { height: auto; margin-bottom: 20px; }
+.butir { padding: 22px 26px; box-shadow: inset -1px -1px 0 var(--garis); display: flex; flex-direction: column; justify-content: center; }
+.butir:nth-child(3n) { box-shadow: inset 0 -1px 0 var(--garis); }
+.butir span { font-size: 22px; color: var(--tinta-2); }
+.butir b { font-size: 78px; font-stretch: 84%; font-weight: 680; line-height: 1.05; color: var(--tinta); }
+.butir-kisi.tiga .butir { padding: 8px 20px; }
+.butir-kisi.tiga .butir b { font-size: 46px; }
+.butir small { font-size: 17px; color: var(--tinta-3); margin-top: 4px; }
+.dua { display: grid; grid-template-columns: 1fr 1fr; gap: 44px; }
+.peta-layar { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 26px; align-items: start; }
+.peta-layar .kendali { display: none; }
+.peta-layar .skala { margin-top: 0; }
+.peta-layar .skala i { width: 40px; height: 14px; }
+.peta-layar .skala span { margin: 0; flex-basis: 100%; }
+.peta-layar .legenda { margin-top: 18px; flex-direction: column; }
+.peta .nama { stroke: #0c2821; fill: #fff; }
+.umum { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.umum li { padding: 16px 0; border-bottom: 1px solid var(--garis); }
+.umum span { color: var(--kuning); font-size: 18px; }
+.umum h3 { font-size: 30px; margin: 2px 0 4px; }
+.umum p { font-size: 20px; color: var(--tinta-2); }
+.panggung footer { display: flex; justify-content: space-between; align-items: center; font-size: 15px; color: var(--tinta-3); padding-top: 12px; min-height: 34px; }
+.titik { display: flex; gap: 8px; }
+.titik i { width: 10px; height: 10px; border-radius: 50%; background: var(--abu); }
+.titik i.on { background: var(--kuning); width: 26px; border-radius: 5px; }
+.maju { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; }
+.maju i { display: block; height: 100%; width: 0; background: var(--kuning); transition: width 1s linear; }

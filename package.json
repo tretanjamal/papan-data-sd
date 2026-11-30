@@ -1,0 +1,27 @@
+{
+  "name": "papan-data-sd",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Portal dan dashboard pemantauan Sekolah Dasar. Situs statis di GitHub Pages, basis data Google Spreadsheet.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "lokal": "node alat/server-lokal.mjs",
+    "simulasi": "node alat/buat-simulasi.mjs",
+    "spreadsheet": "node alat/buat-spreadsheet.mjs",
+    "skema-gs": "node alat/buat-skema-gs.mjs",
+    "halaman": "node alat/buat-halaman.mjs",
+    "kamus": "node alat/buat-kamus.mjs",
+    "terbit": "node alat/siapkan-terbit.mjs",
+    "uji": "node --test tests/*.test.mjs",
+    "lokal:tiruan": "node alat/server-lokal.mjs --tiruan"
+  },
+  "overrides": {
+    "uuid": "^11.1.1"
+  },
+  "devDependencies": {
+    "exceljs": "^4.4.0"
+  }
+}

@@ -1,0 +1,8 @@
+node_modules/
+*.log
+.DS_Store
+# Data asli tidak boleh masuk repositori. Tempatnya di Google Spreadsheet.
+situs/data/publik.json
+data-asli/
+*.rahasia.*
+_terbit/

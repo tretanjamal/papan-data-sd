@@ -1,0 +1,33 @@
+/* Lembar A4 di layar dan saat dicetak. */
+.a4 { background: #fff; color: #15241e; width: min(210mm, 100%); margin: 0 auto; padding: 18mm 18mm 16mm; border: 1px solid var(--garis); font-size: 10.5pt; line-height: 1.45; overflow-x: auto; }
+.a4 .kop-surat { display: flex; gap: 14px; align-items: center; border-bottom: 3px double #15241e; padding-bottom: 10px; margin-bottom: 14px; text-align: center; }
+.a4 .kop-surat img { width: 62px; height: 62px; object-fit: contain; }
+.a4 .kop-surat div { flex: 1; padding-right: 62px; display: grid; gap: 1px; }
+.a4 .kop-surat b { font-size: 15pt; font-stretch: 106%; line-height: 1.2; }
+.a4 .kop-surat small { font-size: 9pt; }
+.a4 h1 { font-size: 15pt; text-align: center; margin-top: 6px; }
+.a4 .sub { text-align: center; margin-bottom: 14px; }
+.a4 h2 { font-size: 11.5pt; margin: 16px 0 6px; font-stretch: 104%; break-after: avoid; }
+.a4 table { font-size: 9pt; margin: 4px 0 8px; }
+.a4 th, .a4 td { border: 1px solid #b9c6bf; padding: 3px 6px; text-align: left; vertical-align: top; }
+.a4 thead th { background: #e7efe9; font-weight: 650; }
+.a4 thead { display: table-header-group; }
+.a4 tr { break-inside: avoid; }
+.a4 th.angka, .a4 td.angka { text-align: right; }
+.a4 th.angka { white-space: normal; }
+.a4 tfoot td { font-weight: 650; }
+.a4 tfoot { display: table-row-group; }
+.a4 ol { margin: 4px 0; padding-left: 20px; }
+.a4 li { margin-bottom: 4px; }
+.a4 .ttd { display: grid; grid-template-columns: 1fr 1fr; margin-top: 28px; break-inside: avoid; }
+.a4 .sumber { font-size: 8.5pt; color: #46574f; margin-top: 18px; }
+.a4 .cap-simulasi { border: 1.5px solid #a82626; color: #a82626; text-align: center; font-weight: 650; padding: 4px; margin-bottom: 10px; }
+
+@media print {
+  @page { size: A4; margin: 14mm 15mm; }
+  html, body { background: #fff; }
+  .samping, .bilah, .kepala-halaman, .jangan-cetak, .pita-simulasi, .lompat, .roti, #tip { display: none !important; }
+  .dasbor { display: block; }
+  .isi-dasbor { display: block; padding: 0; max-width: none; }
+  .a4 { width: auto; border: 0; padding: 0; overflow: visible; }
+}
