@@ -23,25 +23,61 @@
 .cari-besar { display: flex; gap: 8px; }
 .cari-besar input { background: var(--kapur); border-color: var(--kapur); color: #15241e; min-height: 48px; }
 .cari-besar .tombol { min-height: 48px; white-space: nowrap; }
-.papan-tulis { background: var(--papan-3); border: 7px solid #a8793c; border-radius: 4px; padding: 18px 22px 14px; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .35); min-width: 0; }
-.papan-tulis h2 { font-size: 18px; text-align: center; font-stretch: 116%; margin-bottom: 2px; }
-.papan-tulis .sub { text-align: center; color: var(--kapur-2); font-size: 13.5px; margin-bottom: 12px; }
-.papan-tulis .gulir { overflow-x: auto; }
-.papan-tulis table { font-size: 14.5px; font-variant-numeric: tabular-nums; }
-.papan-tulis th, .papan-tulis td { border: 1px solid var(--garis-kapur); padding: 5px 9px; }
-.papan-tulis th { font-weight: 560; font-size: 13.5px; color: var(--kapur-2); line-height: 1.2; }
-.papan-tulis th button { all: unset; cursor: pointer; display: block; width: 100%; }
-.papan-tulis th button:focus-visible { outline: 2px solid var(--kuning); outline-offset: 1px; }
-.papan-tulis th:not([aria-sort='none'])[aria-sort] button { color: var(--kuning); }
-.papan-tulis th[aria-sort='ascending'] button::after { content: ' ▲'; font-size: 9px; }
-.papan-tulis th[aria-sort='descending'] button::after { content: ' ▼'; font-size: 9px; }
-.papan-tulis td { text-align: right; font-stretch: 88%; font-size: 16px; }
-.papan-tulis tbody th { text-align: left; color: var(--kapur); font-size: 14.5px; }
-.papan-tulis tbody th a { color: inherit; text-decoration: none; }
-.papan-tulis tbody th a:hover { text-decoration: underline; }
-.papan-tulis tbody tr:hover { background: rgb(241 245 239 / .06); }
-.papan-tulis tfoot th, .papan-tulis tfoot td { color: var(--kuning); font-weight: 640; text-align: right; border-top-width: 2px; }
-.papan-tulis tfoot th { text-align: left; }
+.pembuka .lebar { align-items: start; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+.label-atas { color: var(--kuning); font-weight: 650; font-size: 14px; letter-spacing: .04em; text-transform: uppercase; margin-bottom: 12px; }
+.pilih-kec { margin-top: 18px; display: grid; gap: 6px; }
+.pilih-kec label { color: var(--kapur-2); font-size: 14.5px; }
+.pilih-kec > div { display: flex; gap: 8px; }
+.pilih-kec select { background: var(--papan-2); color: var(--kapur); border-color: var(--garis-kapur); min-height: 44px; flex: 1; }
+.tombol.hantu-terang { background: transparent; border-color: var(--garis-kapur); color: var(--kapur); min-height: 44px; }
+.tombol.hantu-terang:hover { background: var(--papan-2); }
+/* Empat angka utama: angka besar, satu kata, satu kalimat penjelas. */
+.angka-utama { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.angka-utama li { background: var(--papan-2); border: 1px solid var(--garis-kapur); border-radius: 10px; padding: 18px 20px 20px; display: grid; align-content: start; gap: 2px; }
+.angka-utama .ikon-bulat { width: 40px; height: 40px; border-radius: 50%; background: var(--kuning); color: #231b00; display: grid; place-items: center; margin-bottom: 10px; }
+.angka-utama .ikon-bulat .ikon { width: 22px; height: 22px; }
+.angka-utama b { font-size: clamp(30px, 3.2vw, 42px); font-weight: 740; font-stretch: 92%; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.angka-utama .label { font-size: 17px; font-weight: 600; }
+.angka-utama .ket { color: var(--kapur-2); font-size: 14.5px; margin-top: 4px; }
+/* Keadaan sekilas */
+.daftar-kabar { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
+.kabar { background: var(--kertas); border: 1px solid var(--garis); border-radius: 10px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; }
+.kabar h3 { font-size: 18.5px; line-height: 1.35; font-weight: 620; }
+.kabar .angka-sedang { display: block; font-size: 34px; font-weight: 740; font-stretch: 90%; color: var(--papan); line-height: 1.1; margin-bottom: 2px; }
+:root[data-tema='gelap'] .kabar .angka-sedang { color: var(--tinta); }
+.kabar p { color: var(--tinta-2); font-size: 15px; }
+.kabar .piktogram { margin-top: 0; max-width: 240px; gap: 4px; }
+.kabar > a { margin-top: auto; font-weight: 600; font-size: 15px; }
+.kabar > a::after { content: ' →'; }
+/* Kartu kecamatan */
+.kartu-kec { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.kartu-kec a { display: grid; gap: 8px; padding: 14px 16px 16px; background: var(--kertas); border: 1px solid var(--garis); border-radius: 10px; color: var(--tinta); text-decoration: none; height: 100%; }
+.kartu-kec a:hover, .kartu-kec a:focus-visible { border-color: var(--s1); box-shadow: 0 0 0 1px var(--s1); }
+.kartu-kec b { font-size: 17px; }
+.kartu-kec .isi-kec { display: grid; gap: 2px; font-size: 14px; color: var(--tinta-2); }
+.kartu-kec strong { font-size: 19px; color: var(--tinta); font-variant-numeric: tabular-nums; }
+.kartu-kec .batang-kec { height: 8px; border-radius: 4px; background: var(--garis-2); overflow: hidden; }
+.kartu-kec .batang-kec i { display: block; height: 100%; background: var(--s1); border-radius: 4px; }
+.kartu-kec .ket { font-size: 13.5px; color: var(--tinta-3); }
+.tabel-lengkap { margin-top: 20px; background: var(--kertas); border: 1px solid var(--garis); border-radius: 10px; padding: 4px 22px; }
+.tabel-lengkap summary { cursor: pointer; font-weight: 600; padding: 12px 0; color: var(--tautan); }
+.tabel-lengkap[open] summary { border-bottom: 1px solid var(--garis); margin-bottom: 8px; }
+.tabel-lengkap .tabel { margin-bottom: 14px; }
+.tabel-lengkap tfoot th, .tabel-lengkap tfoot td { font-weight: 700; border-top: 2px solid var(--garis); padding: 8px 10px; }
+.kesimpulan-kecil { font-size: 18px; margin-bottom: 10px; max-width: 48ch; }
+.layanan li > .ikon { width: 28px; height: 28px; color: var(--s1); margin-bottom: 8px; }
+.catatan-sumber { margin-top: 26px; color: var(--tinta-3); font-size: 14.5px; }
+@media (max-width: 1000px) { .pembuka .lebar { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 480px) {
+  .angka-utama { gap: 10px; }
+  .angka-utama li { padding: 14px; }
+  .angka-utama .ikon-bulat { width: 34px; height: 34px; margin-bottom: 6px; }
+  .angka-utama .label { font-size: 15px; }
+  .angka-utama .ket { font-size: 13px; }
+  .cari-besar .tombol { padding-inline: 12px; }
+  .kartu-kec { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .tabel-lengkap { padding: 4px 14px; }
+}
 
 .bagian { padding: 60px 0; }
 .bagian.rona { background: var(--latar); }
@@ -112,7 +148,6 @@
   .masuk-hal { grid-template-columns: minmax(0, 1fr); }
   .masuk-hal .kiri { padding: 28px 24px; }
   .masuk-hal .kiri h1 { font-size: 30px; }
-  .papan-tulis { padding: 14px 12px 10px; border-width: 5px; }
   .bagian { padding: 44px 0; }
 }
 
