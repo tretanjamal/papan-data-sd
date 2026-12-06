@@ -20,7 +20,7 @@ const P = {
   pengaturan: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
   layar: '<rect x="2" y="4" width="20" height="13" rx="1.5"/><path d="M8 21h8M12 17v4"/>',
   menu: '<path d="M4 6h16M4 12h16M4 18h16"/>', cari: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/>',
-  segar: '<path d="M20 11a8 8 0 1 0-1 5M20 5v6h-6"/>', tema: '<path d="M20 14A8 8 0 1 1 10 4a6.5 6.5 0 0 0 10 10z"/>', unduh: '<path d="M12 4v11M7 11l5 5 5-5M4 20h16"/>', cetak: '<path d="M7 8V3h10v5M7 17H4V8h16v9h-3M7 14h10v7H7z"/>', tambah: '<path d="M12 5v14M5 12h14"/>',
+  segar: '<path d="M20 11a8 8 0 1 0-1 5M20 5v6h-6"/>', tema: '<path d="M20 14A8 8 0 1 1 10 4a6.5 6.5 0 0 0 10 10z"/>', unduh: '<path d="M12 4v11M7 11l5 5 5-5M4 20h16"/>', cetak: '<path d="M7 8V3h10v5M7 17H4V8h16v9h-3M7 14h10v7H7z"/>', tambah: '<path d="M12 5v14M5 12h14"/>', keluar: '<path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/>',
   baik: '<path d="m5 12.5 4.5 4.5L19 7.5"/>', waspada: '<path d="M12 4 2.5 20h19zM12 10v4M12 17v.5"/>', serius: '<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16v.5"/>', kritis: '<path d="M8 3h8l5 5v8l-5 5H8l-5-5V8zM12 7v6M12 16v.5"/>',
 };
 export const ikon = (n) => mentah(`<svg class="ikon" viewBox="0 0 24 24" aria-hidden="true">${P[n] ?? ''}</svg>`);

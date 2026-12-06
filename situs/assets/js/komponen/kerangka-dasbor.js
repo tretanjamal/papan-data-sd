@@ -103,7 +103,7 @@ function jalankan(hal, b, pengguna) {
     ${hal.saring === false ? '' : html`<label class="sr" for="f-th">Tahun</label><select id="f-th" data-f="th">${opsi(b.tahun.map((t) => [t, `Tahun ${tahunAjaran(t)}`]), f.th)}</select>
     <label class="sr" for="f-kec">Kecamatan</label><select id="f-kec" data-f="kec">${opsi([['', 'Semua kecamatan'], ...b.kecamatan.map((k) => [k.nama, k.nama])], f.kec)}</select>
     <label class="sr" for="f-st">Status sekolah</label><select id="f-st" data-f="st">${opsi([['', 'Negeri dan swasta'], ['Negeri', 'Negeri'], ['Swasta', 'Swasta']], f.st)}</select>`}
-    <div class="kanan"><span class="segar">Data per ${waktu(b.dibuat)}</span><button type="button" class="tombol-ikon" id="segarkan" title="Ambil data terbaru" aria-label="Ambil data terbaru">${ikon('segar')}</button><button type="button" class="tombol-ikon" id="tema" title="Ganti tema terang atau gelap" aria-label="Ganti tema terang atau gelap">${ikon('tema')}</button></div>`);
+    <div class="kanan"><span class="segar">Data per ${waktu(b.dibuat)}</span><button type="button" class="tombol-ikon" id="segarkan" title="Ambil data terbaru" aria-label="Ambil data terbaru">${ikon('segar')}</button><button type="button" class="tombol-ikon" id="tema" title="Ganti tema terang atau gelap" aria-label="Ganti tema terang atau gelap">${ikon('tema')}</button><button type="button" class="tombol-keluar" id="keluar-atas" title="Keluar dari dashboard">${ikon('keluar')}<span>Keluar</span></button></div>`);
 
   const gambar = (pertama = false) => {
     const c = konteks(b, f, hal, pengguna);
@@ -124,6 +124,7 @@ function jalankan(hal, b, pengguna) {
     gambarSamping(hal, pengguna, b);
     gambar();
   });
+  $('#keluar-atas').addEventListener('click', keluar);
   $('#tema').addEventListener('click', () => {
     const gelap = document.documentElement.dataset.tema !== 'gelap';
     if (gelap) document.documentElement.dataset.tema = 'gelap'; else delete document.documentElement.dataset.tema;

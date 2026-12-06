@@ -13,7 +13,8 @@
 .samping nav a[aria-current]::before { content: ''; position: absolute; left: -10px; top: 6px; bottom: 6px; width: 4px; border-radius: 0 3px 3px 0; background: var(--kuning); }
 .samping nav .ikon { width: 19px; height: 19px; opacity: .85; }
 .samping nav .jml { margin-left: auto; font-size: 12.5px; background: var(--kuning); color: #231b00; border-radius: 99px; padding: 0 7px; font-weight: 650; }
-.samping .akun { padding: 14px 18px; box-shadow: 0 -1px 0 var(--garis-kapur); font-size: 13.5px; }
+/* Kotak akun menempel di dasar menu, supaya Keluar tetap terlihat walau menu panjang. */
+.samping .akun { padding: 14px 18px; box-shadow: 0 -1px 0 var(--garis-kapur); font-size: 13.5px; position: sticky; bottom: 0; background: var(--papan); }
 .samping .akun b { display: block; }
 .samping .akun span { color: var(--kapur-2); }
 .samping .akun .aksi { display: flex; gap: 14px; margin-top: 8px; }
@@ -25,6 +26,9 @@
 .bilah .tombol-ikon { border: 0; background: none; padding: 8px; border-radius: 4px; display: inline-flex; color: var(--tinta-2); }
 .bilah .tombol-ikon:hover { background: var(--sorot); }
 .bilah .buka-menu { display: none; }
+.bilah .tombol-keluar { display: inline-flex; gap: 6px; align-items: center; border: 1px solid var(--garis); background: var(--kertas); color: var(--tinta); border-radius: 4px; padding: 6px 11px; font-size: 13.5px; font-weight: 600; margin-left: 4px; }
+.bilah .tombol-keluar:hover { background: var(--sorot); }
+.bilah .tombol-keluar svg { width: 17px; height: 17px; }
 .isi-dasbor { padding: 26px 28px 56px; max-width: 1480px; display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); }
 .kepala-halaman { display: flex; gap: 20px; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; margin-bottom: 2px; }
 .kepala-halaman h1 { font-size: 29px; font-stretch: 114%; font-weight: 700; }
