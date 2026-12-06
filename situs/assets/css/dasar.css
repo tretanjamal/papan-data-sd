@@ -154,6 +154,10 @@ dl.papan-angka { margin: 0; }
 .tabel th[aria-sort='ascending'] button::after { content: '▲'; opacity: 1; font-size: 9px; }
 .tabel th[aria-sort='descending'] button::after { content: '▼'; opacity: 1; font-size: 9px; }
 .tabel tfoot td { font-weight: 650; border-top: 2px solid var(--garis); border-bottom: 0; }
+.tabel-saring { display: grid; gap: 10px 14px; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); align-items: end; margin-bottom: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--garis-2); }
+.tabel-saring .isian label { font-size: 13px; font-weight: 600; color: var(--tinta-2); }
+.tabel-saring select { min-height: 38px; font-size: 14px; }
+.tabel-saring .ujung { grid-column: 1 / -1; display: flex; gap: 8px 14px; align-items: center; justify-content: space-between; flex-wrap: wrap; font-size: 13.5px; }
 .tabel-alat { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
 .tabel-alat input { max-width: 320px; min-height: 38px; }
 .tabel-alat .kanan { margin-left: auto; display: flex; gap: 8px; align-items: center; }

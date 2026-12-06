@@ -1,5 +1,6 @@
 import { html, $, pasang, jalur } from '../inti/dom.js';
 import { gantiSandi, simulasi } from '../inti/data.js';
+import { halamanAwal } from '../inti/lingkup.js';
 import { wajibMasuk } from '../komponen/kerangka-dasbor.js';
 
 const p = wajibMasuk();
@@ -15,7 +16,7 @@ if (p) {
     if ($('#b').value !== $('#u').value) { galat('Ulangan sandi baru belum sama.'); return; }
     const t = $('button', e.target);
     t.disabled = true;
-    try { await gantiSandi($('#l').value, $('#b').value); location.replace(jalur('dasbor/')); } catch (g) {
+    try { const u = await gantiSandi($('#l').value, $('#b').value); location.replace(jalur(halamanAwal(u))); } catch (g) {
       t.disabled = false;
       if (g.kode === 'SESI') wajibMasuk(); else galat(g.kode ? g.message : 'Terjadi kesalahan. Coba lagi.');
     }

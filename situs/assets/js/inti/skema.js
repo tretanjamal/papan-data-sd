@@ -121,7 +121,7 @@ export const SKEMA = {
   },
   pengguna: {
     tab: 'Pengguna', jenis: 'rahasia', kunci: ['username'], ket: 'Kelola lewat menu Papan Data SD > Pengguna. Jangan mengetik sandi di sini.',
-    kolom: ['username', 'nama', 'peran', 'sandi', 'wajib_ganti', 'aktif', 'masuk_akhir'].map((k) => teks(k, { username: 'Username', nama: 'Nama', peran: 'Peran', sandi: 'Sandi (teracak)', wajib_ganti: 'Wajib Ganti', aktif: 'Aktif', masuk_akhir: 'Masuk Terakhir' }[k])),
+    kolom: ['username', 'nama', 'peran', 'sandi', 'wajib_ganti', 'aktif', 'masuk_akhir', 'lingkup', 'wilayah'].map((k) => teks(k, { username: 'Username', nama: 'Nama', peran: 'Peran', lingkup: 'Lingkup Tugas', wilayah: 'Wilayah Binaan', sandi: 'Sandi (teracak)', wajib_ganti: 'Wajib Ganti', aktif: 'Aktif', masuk_akhir: 'Masuk Terakhir' }[k])),
     publik: null,
   },
   catatan: {

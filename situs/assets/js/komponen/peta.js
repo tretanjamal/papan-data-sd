@@ -28,7 +28,7 @@ export function peta(el, opsi) {
     <g>${fitur.map((f, i) => `<path data-kec="${i}" class="${bisa ? 'bisa' : ''} ${opsi.aktif === f.properties.nama ? 'aktif' : ''}" ${bisa ? `tabindex="0" role="button" aria-label="Kecamatan ${lolos(f.properties.nama)}"` : ''} style="${opsi.isi ? `fill:${opsi.isi(f.properties.nama)}` : ''}" d="${cincin(f.geometry).map((q) => q.map((r) => `${r.map((c, j) => `${j ? 'L' : 'M'}${X(c[0]).toFixed(1)} ${Y(c[1]).toFixed(1)}`).join('')}z`).join('')).join('')}"/>`).join('')}</g>
     <g class="lapis-titik">${titik.map((t, i) => `<circle data-t="${i}" cx="${X(t.lng).toFixed(1)}" cy="${Y(t.lat).toFixed(1)}" r="5" style="fill:${warna(t.warna)};${t.tautan ? 'cursor:pointer' : ''}"/>`).join('')}</g>
     <g class="lapis-nama">${opsi.namaKec === false ? '' : fitur.map((f) => { const [x, y] = pusat(f); return `<text class="nama" x="${x.toFixed(1)}" y="${y.toFixed(1)}">${lolos(f.properties.nama)}</text>`; }).join('')}</g></svg>
-    <div class="kendali"><button type="button" data-z="in" aria-label="Perbesar">+</button><button type="button" data-z="out" aria-label="Perkecil">−</button><button type="button" data-z="0" aria-label="Kembali ke tampilan awal" style="font-size:13px">1:1</button></div>`;
+    ${/rekaan/i.test(geo?.name ?? '') ? '<p class="cap-rekaan">Peta rekaan. Letak dan batas kecamatan tidak sesuai aslinya.</p>' : ''}<div class="kendali"><button type="button" data-z="in" aria-label="Perbesar">+</button><button type="button" data-z="out" aria-label="Perkecil">−</button><button type="button" data-z="0" aria-label="Kembali ke tampilan awal" style="font-size:13px">1:1</button></div>`;
   el.innerHTML = svg;
   const s = $('svg', el);
 

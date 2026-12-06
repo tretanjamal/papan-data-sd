@@ -83,10 +83,21 @@ function bacaObjek_(nama) {
   });
 }
 
-function dataLengkap_(segar) {
+// Akun berlingkup (PJ) hanya menerima tab dan sekolah dalam lingkup tugasnya.
+function dataLengkap_(sesi, segar) {
   const d = tabelData_(segar), tabel = d.tabel;
   ['pengaturan', 'tindak_lanjut'].forEach(function (n) { tabel[n] = bacaTabel_(n); });
-  return { dibuat: d.waktu, sumber: 'spreadsheet', tautan: buku_().getUrl(), tabel: tabel };
+  const a = aturanLingkup(sesi);
+  return { dibuat: d.waktu, sumber: 'spreadsheet', tautan: a ? null : buku_().getUrl(), pengguna: sesi, tabel: saringLingkup(tabel, a) };
+}
+
+// NPSN di wilayah binaan akun, atau null bila akun tanpa batas wilayah.
+function npsnBolehSesi_(a) {
+  return a && a.wilayah.length ? npsnWilayah(a, bacaObjek_('sekolah')) : null;
+}
+function wajibTl_(sesi, t) {
+  const a = aturanLingkup(sesi);
+  if (a && !bolehTl(a, t, npsnBolehSesi_(a))) throw galat_('IZIN', 'Tindak lanjut ini di luar lingkup tugas akun Anda.');
 }
 
 // Daftar putih kolom publik ada di skema. Yang tidak disebut di sana tidak pernah keluar.
@@ -154,8 +165,19 @@ function dikunci_(fn) {
   try { return fn(); } finally { SpreadsheetApp.flush(); kunci.releaseLock(); }
 }
 
+// Nilai ditempatkan menurut judul kolom, supaya tab yang kolomnya digeser atau
+// ditambah belakangan oleh "Siapkan semua tab" tetap terisi di kolom yang benar.
 function tambahBaris_(nama, o) {
-  tab_(nama).appendRow(SKEMA[nama].kolom.map(function (k) { return aman_(o[k.k]); }));
+  const lembar = tab_(nama), lebar = lembar.getLastColumn();
+  const judul = lebar ? lembar.getRange(1, 1, 1, lebar).getValues()[0].map(rapi_) : [];
+  const baris = judul.map(function () { return ''; });
+  SKEMA[nama].kolom.forEach(function (k, j) {
+    const i = judul.length ? judul.indexOf(rapi_(k.judul)) : j;
+    if (i < 0) return;
+    while (baris.length <= i) baris.push('');
+    baris[i] = aman_(o[k.k]);
+  });
+  lembar.appendRow(baris);
 }
 
 function cariBaris_(nama, kunci, nilai) {
@@ -202,10 +224,12 @@ function tlSimpan_(sesi, isi) {
   o.kecamatan = String(p.kecamatan || '').trim();
   Object.keys(PANJANG_TL).forEach(function (k) { if (o[k].length > PANJANG_TL[k]) throw galat_('ISI', 'Isian ' + k + ' terlalu panjang.'); });
 
+  wajibTl_(sesi, o);
   return dikunci_(function () {
     if (p.id) {
       const lama = bacaObjek_('tindak_lanjut').filter(function (x) { return x.id === String(p.id); })[0];
       if (!lama) throw galat_('TIDAK_ADA', 'Tindak lanjut tidak ditemukan. Mungkin sudah dihapus.');
+      wajibTl_(sesi, lama);
       o.selesai_pada = o.status === 'Selesai' ? lama.selesai_pada || waktu_() : '';
       ubahBaris_('tindak_lanjut', 'id', lama.id, o);
       catat_(sesi.username, 'Ubah tindak lanjut', lama.id + ': ' + o.judul);
@@ -229,6 +253,7 @@ function tlCatatan_(sesi, id, teks) {
   return dikunci_(function () {
     const lama = bacaObjek_('tindak_lanjut').filter(function (x) { return x.id === String(id); })[0];
     if (!lama) throw galat_('TIDAK_ADA', 'Tindak lanjut tidak ditemukan.');
+    wajibTl_(sesi, lama);
     let daftar = [];
     try { daftar = JSON.parse(lama.catatan || '[]'); } catch (x) { daftar = []; }
     daftar.push({ isi: t, oleh: sesi.nama, pada: waktu_() });
@@ -243,11 +268,108 @@ function tlCatatan_(sesi, id, teks) {
 function tlHapus_(sesi, id) {
   wajibPeran_(sesi, ['admin', 'pimpinan']);
   return dikunci_(function () {
+    const lama = bacaObjek_('tindak_lanjut').filter(function (x) { return x.id === String(id); })[0];
+    if (lama) wajibTl_(sesi, lama);
     const c = cariBaris_('tindak_lanjut', 'id', String(id));
     if (!c.baris) throw galat_('TIDAK_ADA', 'Tindak lanjut tidak ditemukan.');
     c.lembar.deleteRow(c.baris);
     catat_(sesi.username, 'Hapus tindak lanjut', id);
     return { id: id };
+  });
+}
+
+// ------------------------------------------------------------ input data
+
+const BATAS_BARIS_SIMPAN = 2000;
+
+function rujukan_() {
+  const r = { npsn: {}, kecamatan: {} };
+  bacaObjek_('sekolah').forEach(function (s) { r.npsn[s.npsn] = true; });
+  bacaObjek_('kecamatan').forEach(function (k) { r.kecamatan[k.nama] = true; });
+  return r;
+}
+
+// Menyimpan baris ke satu tab data: baris dengan kunci yang sudah ada diperbarui,
+// sisanya ditambahkan. Semua baris diperiksa dulu; satu saja salah, tidak ada yang disimpan.
+// Kolom di luar skema (kolom bantu pengguna) tidak disentuh.
+function simpanData_(sesi, modul, baris) {
+  wajibPeran_(sesi, ['admin', 'operator']);
+  const s = SKEMA[modul];
+  if (!s || s.jenis !== 'data') throw galat_('ISI', 'Jenis data tidak dikenal.');
+  if (!Array.isArray(baris) || !baris.length) throw galat_('ISI', 'Tidak ada baris untuk disimpan.');
+  if (baris.length > BATAS_BARIS_SIMPAN) throw galat_('ISI', 'Paling banyak ' + BATAS_BARIS_SIMPAN + ' baris sekali simpan.');
+  const a = aturanLingkup(sesi);
+  if (!bolehTulis(a, modul)) throw galat_('IZIN', 'Tab ' + s.tab + ' di luar lingkup tugas akun Anda.');
+
+  return dikunci_(function () {
+    const ruj = rujukan_(), data = [], lihat = {}, salah = [];
+    const npsnBoleh = npsnBolehSesi_(a), npsnSemua = Object.assign({}, ruj.npsn);
+    baris.forEach(function (mentah, i) {
+      const o = bakukanBaris(s, mentah || {});
+      // Sekolah dan kecamatan baru dalam kiriman yang sama ikut dihitung sebagai rujukan.
+      if (modul === 'sekolah' && /^\d{8}$/.test(o.npsn)) ruj.npsn[o.npsn] = true;
+      if (modul === 'kecamatan' && o.nama) ruj.kecamatan[o.nama] = true;
+      data.push(o);
+    });
+    data.forEach(function (o, i) {
+      const g = periksaBaris(modul, s, o, ruj), k = kunciBaris(s, o), l = periksaLingkup(a, modul, o, npsnBoleh, npsnSemua);
+      if (l) g.push(l);
+      if (lihat[k]) g.push('Baris ganda dalam kiriman yang sama');
+      lihat[k] = true;
+      if (g.length && salah.length < 30) salah.push('Baris ' + (i + 1) + ': ' + g.join('; '));
+    });
+    if (salah.length) throw galat_('ISI', 'Tidak ada yang disimpan. ' + salah.join(' | '));
+
+    const lembar = tab_(modul);
+    const isi = lembar.getDataRange().getValues();
+    const judul = isi[0].map(rapi_);
+    const posisi = s.kolom.map(function (k) { return judul.indexOf(rapi_(k.judul)); });
+    if (posisi.indexOf(-1) >= 0) throw galat_('BELUM_SIAP', 'Ada kolom yang belum dibuat di tab ' + s.tab + '. Jalankan menu Papan Data SD > 1. Siapkan semua tab.');
+
+    // Indeks baris lama menurut kunci.
+    const indeks = {};
+    for (let r = 1; r < isi.length; r += 1) {
+      const lama = {};
+      s.kolom.forEach(function (k, j) { lama[k.k] = nilai_(isi[r][posisi[j]], k); });
+      if (s.kunci.every(function (k) { return lama[k] !== '' && lama[k] !== null; })) indeks[kunciBaris(s, lama)] = { r: r, lama: lama };
+    }
+    const lebar = Math.max(isi[0].length, Math.max.apply(null, posisi) + 1);
+    let baru = 0, ubah = 0, sama = 0;
+    const kolomBerubah = {};
+    data.forEach(function (o) {
+      const ada = indeks[kunciBaris(s, o)];
+      let r;
+      if (ada) {
+        const beda = s.kolom.some(function (k) { return String(ada.lama[k.k] === null ? '' : ada.lama[k.k]) !== String(o[k.k] === null ? '' : o[k.k]); });
+        if (!beda) { sama += 1; return; }
+        ubah += 1; r = ada.r;
+      } else {
+        baru += 1; r = isi.length;
+        const kosong = []; for (let j = 0; j < lebar; j += 1) kosong.push('');
+        isi.push(kosong);
+        indeks[kunciBaris(s, o)] = { r: r, lama: o };
+      }
+      s.kolom.forEach(function (k, j) {
+        const v = o[k.k] === null ? '' : o[k.k];
+        if (String(isi[r][posisi[j]]) !== String(v)) { isi[r][posisi[j]] = v; kolomBerubah[j] = true; }
+      });
+    });
+    const n = isi.length - 1;
+    if (n > 0) {
+      if (lembar.getMaxRows() < n + 1) lembar.insertRowsAfter(lembar.getMaxRows(), n + 1 - lembar.getMaxRows());
+      Object.keys(kolomBerubah).forEach(function (j) {
+        const kolom = [];
+        for (let r = 1; r <= n; r += 1) {
+          const v = isi[r][posisi[j]];
+          kolom.push([typeof v === 'string' ? aman_(v) : v]);
+        }
+        lembar.getRange(2, posisi[j] + 1, n, 1).setValues(kolom);
+      });
+    }
+    // Penulisan oleh skrip tidak memicu onEdit, jadi salinan ditandai basi di sini.
+    tandaiBasi_();
+    catat_(sesi.username, 'Simpan ' + s.tab, baru + ' baru, ' + ubah + ' diubah, ' + sama + ' sama');
+    return { baru: baru, ubah: ubah, sama: sama };
   });
 }
 

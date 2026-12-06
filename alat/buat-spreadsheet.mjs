@@ -3,7 +3,7 @@
 //   Papan-Data-SD-kosong.xlsx  judul kolom, pilihan isian, petunjuk
 //   Papan-Data-SD-contoh.xlsx  sama, berisi data simulasi
 import ExcelJS from 'exceljs';
-import { readFileSync } from 'node:fs';
+import { readFileSync, copyFileSync, mkdirSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SKEMA } from '../situs/assets/js/inti/skema.js';
@@ -49,4 +49,8 @@ async function buat(berkas, denganData) {
   console.log('spreadsheet/', berkas);
 }
 await buat('Papan-Data-SD-kosong.xlsx', false);
+// Templat yang diunduh admin dari halaman Input data adalah buku kerja kosong yang sama.
+mkdirSync(resolve(AKAR, 'situs', 'unduhan'), { recursive: true });
+copyFileSync(resolve(AKAR, 'spreadsheet', 'Papan-Data-SD-kosong.xlsx'), resolve(AKAR, 'situs', 'unduhan', 'Papan-Data-SD-templat.xlsx'));
+console.log('situs/unduhan/ Papan-Data-SD-templat.xlsx');
 await buat('Papan-Data-SD-contoh.xlsx', true);

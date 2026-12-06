@@ -8,7 +8,7 @@ import { angka } from '../../inti/format.js';
 
 let maksMurid = null, maksKm = null;
 mulaiDasbor({
-  kunci: 'simulasi', judul: 'Simulasi kebijakan', tanya: 'Sekolah kecil mana yang layak dikaji untuk digabung, dan sekolah mana yang mampu menampungnya?',
+  kunci: 'simulasi', sub: 'penggabungan', judul: 'Simulasi kebijakan', tanya: 'Sekolah kecil mana yang layak dikaji untuk digabung, dan sekolah mana yang mampu menampungnya?',
   render(c) {
     maksMurid ??= c.a.sekolah_kecil; maksKm ??= c.a.jarak_gabung;
     const h = kajianPenggabungan(c.rows, c.a, { maksMurid, maksKm }), ya = h.filter((x) => x.layak);

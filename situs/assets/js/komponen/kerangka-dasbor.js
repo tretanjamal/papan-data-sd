@@ -7,12 +7,14 @@ import { galatHalaman, pitaSimulasi } from './kerangka-portal.js';
 import { lencana, opsi } from './umum.js';
 import { tahunAjaran, waktu, hariIni } from '../inti/format.js';
 import { urutkan } from '../layanan/temuan.js';
+import { aturanLingkup, bolehHalaman, bolehTabel } from '../inti/lingkup.js';
 
+const SIMULASI = [['rehabilitasi', 'dasbor/simulasi/rehabilitasi/'], ['guru', 'dasbor/simulasi/guru/'], ['penggabungan', 'dasbor/simulasi/penggabungan/'], ['proyeksi', 'dasbor/simulasi/proyeksi/']];
 const MENU = [
-  ['Pantau', [['ringkasan', 'Ringkasan', 'dasbor/'], ['kelembagaan', 'Kelembagaan', 'dasbor/kelembagaan/', 'sekolah'], ['murid', 'Murid', 'dasbor/murid/'], ['guru', 'Guru dan tendik', 'dasbor/guru/'], ['sarpras', 'Sarana prasarana', 'dasbor/sarpras/'], ['bos', 'Dana BOS', 'dasbor/bos/'], ['mutu', 'Mutu hasil belajar', 'dasbor/mutu/']]],
+  ['Pantau', [['pimpinan', 'Sekilas untuk pimpinan', 'dasbor/pimpinan/', 'baik'], ['ringkasan', 'Ringkasan', 'dasbor/'], ['kelembagaan', 'Kelembagaan', 'dasbor/kelembagaan/', 'sekolah'], ['murid', 'Murid', 'dasbor/murid/'], ['guru', 'Guru dan tendik', 'dasbor/guru/'], ['sarpras', 'Sarana prasarana', 'dasbor/sarpras/'], ['bos', 'Dana BOS', 'dasbor/bos/'], ['mutu', 'Mutu hasil belajar', 'dasbor/mutu/']]],
   ['Telusuri', [['sekolah', 'Profil sekolah', 'dasbor/sekolah/', 'cari'], ['peta', 'Peta', 'dasbor/peta/'], ['banding', 'Bandingkan', 'dasbor/banding/'], ['program', 'Program fisik', 'dasbor/program/']]],
   ['Putuskan', [['prioritas', 'Prioritas intervensi', 'dasbor/prioritas/'], ['simulasi', 'Simulasi kebijakan', 'dasbor/simulasi/rehabilitasi/'], ['tindak', 'Tindak lanjut', 'dasbor/tindak-lanjut/'], ['laporan', 'Laporan', 'dasbor/laporan/']]],
-  ['Kelola', [['kualitas', 'Kualitas data', 'dasbor/kualitas/'], ['pengaturan', 'Pengaturan', 'dasbor/pengaturan/'], ['layar', 'Layar TV', 'layar/']]],
+  ['Kelola', [['input', 'Input data', 'dasbor/input/', 'tambah'], ['kualitas', 'Kualitas data', 'dasbor/kualitas/'], ['pengaturan', 'Pengaturan', 'dasbor/pengaturan/'], ['layar', 'Layar TV', 'layar/']]],
 ];
 
 export function wajibMasuk() {
@@ -29,6 +31,7 @@ function konteks(b, f, hal, pengguna) {
   const rows = saring(b.rekap(f.th));
   const c = {
     b, f, a: b.acuan, p: b.profil, pengguna, tahun: f.th, rows,
+    lingkup: b.lingkup, boleh: (tab) => bolehTabel(b.lingkup, tab),
     ag: b.agregat(rows), kec: b.perKecamatan(rows),
     pdd: f.st ? null : b.penduduk(f.th, f.kec || null),
     rowsTahun: (th) => saring(b.rekap(th)),
@@ -36,7 +39,9 @@ function konteks(b, f, hal, pengguna) {
     riwayat: [...b.tahun].filter((t) => t <= f.th).sort((x, y) => x - y),
     ke: (p, q = {}) => jalur(p, { th: f.th === b.tahun[0] ? null : f.th, kec: f.kec || null, st: f.st || null, ...q }),
     sekolah: (r) => html`<a href="${jalur('dasbor/sekolah/', { npsn: r.npsn, th: f.th === b.tahun[0] ? null : f.th })}">${r.nama}</a>`,
-    wilayah: f.kec ? `Kecamatan ${f.kec}` : b.profil.nama_daerah,
+    // Akun berwilayah binaan tidak pernah melihat angka seluruh kabupaten.
+    daerah: b.lingkup?.wilayahTampil.length ? 'Wilayah binaan' : b.profil.nama_daerah,
+    wilayah: f.kec ? `Kecamatan ${f.kec}` : b.lingkup?.wilayahTampil.length ? `wilayah binaan (${b.lingkup.wilayahTampil.join(', ')})` : b.profil.nama_daerah,
   };
   c.lalu = b.tahun.includes(f.th - 1) ? c.agTahun(f.th - 1) : null;
   c.tren = (fn) => c.riwayat.map((t) => fn(c.agTahun(t), t));
@@ -52,6 +57,14 @@ export async function mulaiDasbor(hal) {
   if (!pengguna) return;
   const akar = $('#kerangka');
   document.title = `${hal.judul} | Dashboard SD`;
+  // Halaman di luar lingkup tugas dialihkan ke halaman awal akun. Data tetap disaring server.
+  const lingkup = aturanLingkup(pengguna);
+  if (!bolehHalaman(lingkup, hal.kunci, hal.sub)) {
+    if (lingkup.awal) { location.replace(jalur(lingkup.awal)); return; }
+    pasang(akar, html`<main class="masuk-hal"><div class="kanan"><div class="kotak"><h2>Lingkup tugas tidak dikenal</h2><p>Akun ${pengguna.nama} memakai lingkup tugas "${lingkup.nama}" yang tidak dikenal. Minta admin memperbaikinya lewat menu Papan Data SD, Pengguna, Ubah lingkup tugas.</p><button type="button" class="tombol" id="keluar">Keluar</button></div></div></main>`);
+    $('#keluar').addEventListener('click', keluar);
+    return;
+  }
   pasang(akar, html`<a class="lompat" href="#isi">Lompat ke isi</a><div class="dasbor"><aside class="samping" id="samping"></aside><div><div class="bilah" id="bilah"><span class="redup">Memuat data</span></div><main class="isi-dasbor" id="isi" tabindex="-1"><div class="memuat"><div><div class="kapur-garis"></div>Memuat data</div></div></main></div></div>`);
   gambarSamping(hal, pengguna, null);
   try {
@@ -68,9 +81,11 @@ function gambarSamping(hal, pengguna, b) {
   const el = $('#samping');
   const telat = b ? b.tl.filter((t) => t.status !== 'Selesai' && t.tenggat && t.tenggat < hariIni()).length : 0;
   const q = b ? { th: param('th'), kec: param('kec'), st: param('st') } : {};
+  const l = aturanLingkup(pengguna), sim = SIMULASI.find(([k]) => bolehHalaman(l, 'simulasi', k));
+  const terlihat = ([k]) => (k !== 'pengaturan' || pengguna.peran === 'admin') && (k !== 'input' || pengguna.peran !== 'pimpinan') && (k !== 'layar' || !l) && bolehHalaman(l, k) && (k !== 'simulasi' || sim);
   pasang(el, html`<a class="merek" href="${jalur('dasbor/')}"><img src="${aset('logoPortal')}" alt="" width="36" height="36"><span style="color:inherit;margin:0"><b>${b?.profil.nama_portal ?? 'Papan Data SD'}</b><span>${b?.profil.nama_daerah ?? ''}</span></span></a>
-    <nav aria-label="Menu dashboard">${MENU.map(([g, m]) => html`<h2>${g}</h2>${m.filter(([k]) => k !== 'pengaturan' || pengguna.peran === 'admin').map(([k, l, u, i]) => html`<a href="${jalur(u, k === 'layar' ? {} : q)}" ${hal.kunci === k ? html`aria-current="page"` : ''}>${ikon(i ?? (k === 'ringkasan' ? 'ringkasan' : k))}${l}${k === 'tindak' && telat ? html`<span class="jml" title="${telat} lewat tenggat">${telat}</span>` : ''}</a>`)}`)}</nav>
-    <div class="akun"><b>${pengguna.nama}</b><span>${{ admin: 'Admin', pimpinan: 'Pimpinan', operator: 'Operator' }[pengguna.peran]}</span><div class="aksi"><a href="${jalur('akun/')}">Ganti sandi</a><button type="button" id="keluar">Keluar</button></div></div>`);
+    <nav aria-label="Menu dashboard">${MENU.filter(([, m]) => m.some(terlihat)).map(([g, m]) => html`<h2>${g}</h2>${m.filter(terlihat).map(([k, l, u, i]) => html`<a href="${jalur(k === 'simulasi' ? sim[1] : u, k === 'layar' ? {} : q)}" ${hal.kunci === k ? html`aria-current="page"` : ''}>${ikon(i ?? (k === 'ringkasan' ? 'ringkasan' : k))}${l}${k === 'tindak' && telat ? html`<span class="jml" title="${telat} lewat tenggat">${telat}</span>` : ''}</a>`)}`)}</nav>
+    <div class="akun"><b>${pengguna.nama}</b><span>${{ admin: 'Admin', pimpinan: 'Pimpinan', operator: 'Operator' }[pengguna.peran]}${l?.nama ? ` · ${l.nama}` : ''}</span>${l?.wilayahTampil.length ? html`<span>Wilayah: ${l.wilayahTampil.join(', ')}</span>` : ''}<div class="aksi"><a href="${jalur('akun/')}">Ganti sandi</a><button type="button" id="keluar">Keluar</button></div></div>`);
   $('#keluar').addEventListener('click', keluar);
 }
 

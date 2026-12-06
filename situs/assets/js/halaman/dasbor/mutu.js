@@ -2,10 +2,12 @@ import { html } from '../../inti/dom.js';
 import { mulaiDasbor, daftarTemuan } from '../../komponen/kerangka-dasbor.js';
 import { grafik } from '../../komponen/grafik.js';
 import { tabel } from '../../komponen/tabel.js';
-import { papanAngka, lembar, metode } from '../../komponen/umum.js';
+import { papanAngka, lembar, metode, AKR } from '../../komponen/umum.js';
 import { temuanMutu } from '../../layanan/temuan.js';
 import { angka, persen } from '../../inti/format.js';
 
+const KATEGORI = ['Baik', 'Sedang', 'Kurang', 'Belum ada skor'];
+const kategori = (v, a) => (v === null || v === undefined ? 'Belum ada skor' : v >= a.mutu_baik ? 'Baik' : v >= a.mutu_kurang ? 'Sedang' : 'Kurang');
 const DIM = [['Literasi', 'literasi'], ['Numerasi', 'numerasi'], ['Karakter', 'karakter'], ['Iklim keamanan', 'iklim_aman'], ['Iklim kebinekaan', 'kebinekaan'], ['Kualitas pembelajaran', 'kualitas_ajar']];
 // Korelasi Pearson, hanya untuk menunjukkan kekuatan hubungan, bukan sebab-akibat.
 function korelasi(p) {
@@ -45,7 +47,11 @@ mulaiDasbor({
       <div class="lembar k6">${grafik({ jenis: 'batang', mode: 'persen', judul: 'Kategori numerasi per kecamatan', kategori: n, seri: [['Baik', 'o4', 'baik'], ['Sedang', 'o1', 'sedang'], ['Kurang', 'kritis', 'kurang']].map(([nama, warna, k]) => ({ nama, warna, nilai: c.kec.map((x) => x.ag.mutu.kategori.numerasi[k]) })) })}</div>
       <div class="lembar k6">${grafik({ jenis: 'batang', mode: 'persen', judul: 'Kategori literasi per kecamatan', kategori: n, seri: [['Baik', 'o4', 'baik'], ['Sedang', 'o1', 'sedang'], ['Kurang', 'kritis', 'kurang']].map(([nama, warna, k]) => ({ nama, warna, nilai: c.kec.map((x) => x.ag.mutu.kategori.literasi[k]) })) })}</div>
       ${lembar('Faktor yang berkaitan dengan capaian', 'Kekuatan hubungan (korelasi −1 sampai 1) dengan rata-rata literasi dan numerasi. Hubungan tidak selalu berarti sebab.', faktor.length ? html`<table class="tabel"><thead><tr><th>Faktor</th><th class="angka">Korelasi</th><th>Arti</th></tr></thead><tbody>${faktor.map((x) => html`<tr><td>${x.nama}</td><td class="angka">${x.r > 0 ? '+' : ''}${angka(x.r, 2)}</td><td>Hubungan ${kuat(x.r)}${Math.abs(x.r) >= 0.3 ? `, sekolah dengan nilai lebih tinggi cenderung ${x.r > 0 ? 'lebih baik' : 'lebih rendah'} capaiannya` : ''}</td></tr>`)}</tbody></table>` : html`<p class="kosong">Butuh paling sedikit 10 sekolah berskor.</p>`)}
-      ${lembar('Capaian per sekolah', '', tabel({ judul: 'Mutu per sekolah', baris: c.rows.filter((r) => r.mutu), unduh: `mutu-${c.tahun}`, kolom: [{ judul: 'Sekolah', nilai: (r) => r.nama, tampil: (r) => c.sekolah(r) }, { judul: 'Kecamatan', nilai: (r) => r.kecamatan }, { judul: 'Akses', nilai: (r) => r.akses }, ...DIM.map(([judul, k]) => ({ judul, angka: true, nilai: (r) => r.mutu[k], tampil: (r) => angka(r.mutu[k], 1) }))] }))}
+      ${lembar('Capaian per sekolah', 'Saring menurut kecamatan, status, akses, akreditasi, atau kategori skor. Unduhan CSV mengikuti saringan.', tabel({ judul: 'Mutu per sekolah', baris: c.rows.filter((r) => r.mutu), unduh: `mutu-${c.tahun}`, saring: [
+        { judul: 'Kecamatan', nilai: (r) => r.kecamatan }, { judul: 'Status', nilai: (r) => r.status }, { judul: 'Akses', nilai: (r) => r.akses, urutan: ['Biasa', 'Sulit', 'Sangat sulit'] },
+        { judul: 'Akreditasi', nilai: (r) => AKR[r.akreditasi], urutan: ['A', 'B', 'C', 'Belum'] },
+        { judul: 'Kategori literasi', nilai: (r) => kategori(r.mutu.literasi, a), urutan: KATEGORI }, { judul: 'Kategori numerasi', nilai: (r) => kategori(r.mutu.numerasi, a), urutan: KATEGORI }],
+      kolom: [{ judul: 'Sekolah', nilai: (r) => r.nama, tampil: (r) => c.sekolah(r) }, { judul: 'Kecamatan', nilai: (r) => r.kecamatan }, { judul: 'Status', nilai: (r) => r.status }, { judul: 'Akses', nilai: (r) => r.akses }, ...DIM.map(([judul, k]) => ({ judul, angka: true, nilai: (r) => r.mutu[k], tampil: (r) => angka(r.mutu[k], 1) }))] }))}
     </div>
     ${metode(['Rata-rata kecamatan dan kabupaten adalah rata-rata sederhana skor sekolah, tidak ditimbang jumlah murid. Angkanya dapat berbeda dari Rapor Pendidikan daerah.', `Kategori baik mulai ${a.mutu_baik}, kurang di bawah ${a.mutu_kurang}. Ambang ini ambang kerja dan perlu dicocokkan dengan rentang resmi Rapor Pendidikan.`])}`;
   },

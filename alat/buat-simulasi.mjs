@@ -2,8 +2,8 @@
 // situs/data/publik-simulasi.json (hasil saringan publik, untuk portal dan TV),
 // serta situs/data/kecamatan.geojson (batas rekaan).
 //
-// Nama kecamatan memakai nama bunga, NPSN diawali 99, dan koordinat berada di laut
-// supaya data ini tidak mungkin tertukar dengan sekolah sungguhan.
+// Nama kecamatan memakai nama kecamatan Kabupaten Sampang, tetapi nama sekolah, NPSN (diawali 99),
+// angka, dan batas wilayahnya rekaan. Koordinat sengaja berada di laut supaya tidak tertukar dengan sekolah sungguhan.
 
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
@@ -22,9 +22,11 @@ const pilih = (o) => { let r = acak() * Object.values(o).reduce((t, v) => t + v,
 
 const TAHUN = [2022, 2023, 2024, 2025, 2026];
 const KEC = [
-  ['Anggrek', 20, 0.82], ['Bougenvil', 15, 0.6], ['Cempaka', 17, 0.66], ['Dahlia', 13, 0.5], ['Flamboyan', 16, 0.58], ['Kamboja', 11, 0.3],
-  ['Kenanga', 18, 0.72], ['Lavender', 12, 0.36], ['Mawar', 22, 0.9], ['Melati', 14, 0.54], ['Seroja', 10, 0.2], ['Teratai', 12, 0.42],
+  // Nama 14 kecamatan Kabupaten Sampang. Jumlah sekolah, angka, dan letak di peta tetap rekaan.
+  ['Banyuates', 14, 0.38], ['Camplong', 15, 0.72], ['Jrengik', 11, 0.5], ['Karang Penang', 11, 0.22], ['Kedungdung', 15, 0.42], ['Ketapang', 15, 0.4], ['Omben', 14, 0.55],
+  ['Pangarengan', 8, 0.45], ['Robatal', 11, 0.25], ['Sampang', 20, 0.9], ['Sokobanah', 11, 0.28], ['Sreseh', 12, 0.4], ['Tambelangan', 12, 0.3], ['Torjun', 11, 0.6],
 ];
+const IBUKOTA = KEC.findIndex((k) => k[0] === 'Sampang');
 
 // ---------------------------------------------------------------- batas wilayah
 const PUSAT = { lat: -5.02, lng: 110.5 }, R = 0.2;
@@ -100,7 +102,7 @@ KEC.forEach(([kec, n, maju], iKec) => {
     if (negeri) noNegeri += 1;
     const npsn = `99${String(urut * 37 + 100000).padStart(6, '0')}`;
     const p = titikAcak(poligon[iKec]);
-    const jauh = Math.hypot((p[0] - inti[8][0]) / 1.25, p[1] - inti[8][1]) / R;
+    const jauh = Math.hypot((p[0] - inti[IBUKOTA][0]) / 1.25, p[1] - inti[IBUKOTA][1]) / R;
     const akses = !negeri ? 'Biasa' : jauh + gauss() * 0.15 > 1.5 ? 'Sangat sulit' : jauh + gauss() * 0.2 > 1.12 ? 'Sulit' : 'Biasa';
     const mutuDasar = jepit(maju + gauss() * 0.16 - (akses === 'Biasa' ? 0 : 0.12) + (negeri ? 0 : 0.08), 0.02, 1);
     const desa = `${kec} ${['Timur', 'Barat', 'Utara', 'Selatan', 'Tengah', 'Hulu', 'Hilir'][i % 7]}`;

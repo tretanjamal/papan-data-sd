@@ -73,7 +73,7 @@ function masuk_(username, sandi) {
 }
 
 function ringkasPengguna_(p) {
-  return { username: p.username, nama: p.nama, peran: p.peran, wajibGanti: p.wajib_ganti === 'Ya' };
+  return { username: p.username, nama: p.nama, peran: p.peran, lingkup: String(p.lingkup || '').trim(), wilayah: daftarWilayah(p.wilayah), wajibGanti: p.wajib_ganti === 'Ya' };
 }
 
 // Setiap permintaan memeriksa ulang akun, sehingga penonaktifan dan penggantian
@@ -123,5 +123,7 @@ function gantiSandi_(sesi, lama, baru) {
   catat_(p.username, 'Ganti sandi', '');
   const token = acak_();
   cache.put('sesi_' + cerna_(token), JSON.stringify({ username: p.username, jejak: cerna_(acakBaru).slice(0, 16) }), UMUR_SESI);
-  return { token: token, pengguna: { username: p.username, nama: p.nama, peran: p.peran, wajibGanti: false } };
+  const r = ringkasPengguna_(p);
+  r.wajibGanti = false;
+  return { token: token, pengguna: r };
 }

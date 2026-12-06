@@ -6,12 +6,13 @@ import { urutPrioritas } from '../../layanan/prioritas.js';
 import { nilaiIndikatorSemua } from '../../layanan/rekap.js';
 import { simulasiRehab } from '../../layanan/simulasi.js';
 import { INDIKATOR, JENIS_RUANG, KOMPONEN_BOS, KONDISI } from '../../inti/acuan.js';
-import { simulasi } from '../../inti/data.js';
+import { simulasi, sesi } from '../../inti/data.js';
+import { aturanLingkup, bolehHalaman } from '../../inti/lingkup.js';
 import { labelSekolah, cariSekolah } from '../../layanan/cari.js';
 import { angka, persen, rupiah, rupiahRingkas, tanggal, tahunAjaran, hariIni, nilaiIndikator } from '../../inti/format.js';
 
-const JENIS = [['ringkas', 'Laporan eksekutif'], ['sarpras', 'Laporan sarana prasarana'], ['guru', 'Laporan guru'], ['bos', 'Laporan dana BOS'], ['sekolah', 'Profil sekolah']];
-let jenis = JENIS.some(([k]) => k === param('jenis')) ? param('jenis') : 'ringkas', npsn = param('npsn') ?? '';
+const JENIS = [['ringkas', 'Laporan eksekutif'], ['sarpras', 'Laporan sarana prasarana'], ['guru', 'Laporan guru'], ['bos', 'Laporan dana BOS'], ['sekolah', 'Profil sekolah']].filter(([k]) => bolehHalaman(aturanLingkup(sesi()?.pengguna), 'laporan', k));
+let jenis = JENIS.some(([k]) => k === param('jenis')) ? param('jenis') : JENIS[0]?.[0], npsn = param('npsn') ?? '';
 
 const tb = (judul, baris, kaki) => html`<table><thead><tr>${judul.map((j, i) => html`<th class="${i ? 'angka' : ''}">${j}</th>`)}</tr></thead><tbody>${baris.map((b) => html`<tr>${b.map((v, i) => html`<td class="${i ? 'angka' : ''}">${v}</td>`)}</tr>`)}</tbody>${kaki ? html`<tfoot><tr>${kaki.map((v, i) => html`<td class="${i ? 'angka' : ''}">${v}</td>`)}</tr></tfoot>` : ''}</table>`;
 const teks = (judul, baris) => html`<table class="kiri"><thead><tr>${judul.map((j) => html`<th>${j}</th>`)}</tr></thead><tbody>${baris.map((b) => html`<tr>${b.map((v) => html`<td>${v}</td>`)}</tr>`)}</tbody></table>`;

@@ -9,6 +9,7 @@ function onOpen() {
     .addSubMenu(ui.createMenu('Pengguna')
       .addItem('Tambah pengguna', 'tambahPengguna')
       .addItem('Atur ulang sandi', 'aturUlangSandi')
+      .addItem('Ubah lingkup tugas', 'ubahLingkup')
       .addItem('Aktifkan atau nonaktifkan', 'ubahAktif'))
     .addToUi();
 }
@@ -56,9 +57,7 @@ function periksaData() {
   tandaiBasi_();
   const hasil = [], T = {};
   Object.keys(SKEMA).forEach(function (n) { if (SKEMA[n].jenis === 'data') T[n] = bacaObjek_(n); });
-  const npsn = {}, kec = {};
-  T.sekolah.forEach(function (s) { npsn[s.npsn] = true; });
-  T.kecamatan.forEach(function (k) { kec[k.nama] = true; });
+  const ruj = rujukan_();
   Object.keys(T).forEach(function (n) {
     const s = SKEMA[n], lihat = {};
     T[n].forEach(function (o) {
@@ -66,27 +65,7 @@ function periksaData() {
       const lapor = function (p) { hasil.push([s.tab, id, p]); };
       if (lihat[id]) lapor('Baris ganda');
       lihat[id] = true;
-      s.kolom.forEach(function (k) {
-        const v = o[k.k];
-        if (k.wajib && (v === '' || v === null)) lapor(k.judul + ' wajib diisi');
-        if (v === '' || v === null) return;
-        if (k.t === 'bulat' && Math.floor(v) !== v) lapor(k.judul + ' harus bilangan bulat');
-        if (k.min !== undefined && typeof v === 'number' && v < k.min) lapor(k.judul + ' minimal ' + k.min);
-        if (k.maks !== undefined && typeof v === 'number' && v > k.maks) lapor(k.judul + ' maksimal ' + k.maks);
-        if (k.t === 'pilihan' && k.pilihan.indexOf(v) < 0) lapor(k.judul + ' harus salah satu dari: ' + k.pilihan.join(', '));
-        if (k.t === 'tanggal' && !/^\d{4}-\d{2}-\d{2}$/.test(v)) lapor(k.judul + ' bukan tanggal yang sah');
-      });
-      if (o.npsn !== undefined && !/^\d{8}$/.test(o.npsn)) lapor('NPSN harus 8 angka');
-      else if (o.npsn !== undefined && n !== 'sekolah' && !npsn[o.npsn]) lapor('NPSN belum terdaftar di tab Sekolah');
-      if (o.kecamatan !== undefined && o.kecamatan !== '' && !kec[o.kecamatan]) lapor('Kecamatan "' + o.kecamatan + '" belum terdaftar');
-      if (n === 'guru') {
-        const a = o.pns + o.pppk + o.pppk_paruh + o.honorer, c = o.guru_kelas + o.guru_pai + o.guru_pjok + o.guru_lain;
-        if (a !== c) lapor('Jumlah menurut status (' + a + ') berbeda dengan jumlah menurut tugas (' + c + ')');
-        if (o.sertifikat > a) lapor('Guru bersertifikat melebihi jumlah guru');
-      }
-      if (n === 'khusus' && o.lanjut_smp > o.lulus) lapor('Lanjut SMP/MTs melebihi jumlah lulus');
-      if (n === 'bos' && o.realisasi_t1 + o.realisasi_t2 > o.terima_t1 + o.terima_t2) lapor('Realisasi melebihi dana yang diterima');
-      if (n === 'penduduk' && o.ats_7_12 > o.usia_7_12) lapor('Anak tidak sekolah melebihi penduduk usia 7-12');
+      periksaBaris(n, s, o, ruj).forEach(lapor);
     });
   });
   const b = buku_();
@@ -121,10 +100,46 @@ function tambahPengguna() {
   const peran = tanya_('Tambah pengguna', 'Peran: admin, pimpinan, atau operator');
   if (peran === null) return;
   if (['admin', 'pimpinan', 'operator'].indexOf(peran) < 0) return ui.alert('Peran harus admin, pimpinan, atau operator.');
+  const l = peran === 'admin' ? { lingkup: '', wilayah: '' } : tanyaLingkup_('Tambah pengguna');
+  if (!l) return;
   const sandi = sandiSementara_();
-  tambahBaris_('pengguna', { username: username, nama: nama, peran: peran, sandi: acakSandi_(sandi), wajib_ganti: 'Ya', aktif: 'Ya', masuk_akhir: '' });
-  catat_('spreadsheet', 'Tambah pengguna', username + ' (' + peran + ')');
+  tambahBaris_('pengguna', { username: username, nama: nama, peran: peran, lingkup: l.lingkup, wilayah: l.wilayah, sandi: acakSandi_(sandi), wajib_ganti: 'Ya', aktif: 'Ya', masuk_akhir: '' });
+  catat_('spreadsheet', 'Tambah pengguna', username + ' (' + peran + (l.lingkup ? ', ' + l.lingkup : '') + (l.wilayah ? ', ' + l.wilayah : '') + ')');
   ui.alert('Pengguna dibuat', 'Sandi sementara untuk ' + username + ':\n\n' + sandi + '\n\nSampaikan langsung kepada yang bersangkutan. Sandi ini hanya tampil sekali dan wajib diganti saat masuk pertama.', ui.ButtonSet.OK);
+}
+
+// Menanyakan lingkup tugas dan wilayah binaan. Hasil null bila dibatalkan atau isian salah.
+function tanyaLingkup_(judul) {
+  const ui = SpreadsheetApp.getUi(), nama = Object.keys(LINGKUP);
+  const j = tanya_(judul, 'Lingkup tugas. Ketik nomornya, atau kosongkan untuk semua data:\n' + nama.map(function (n, i) { return (i + 1) + '. ' + n; }).join('\n'));
+  if (j === null) return null;
+  const lingkup = j === '' ? '' : nama[Number(j) - 1] || nama.filter(function (n) { return rapi_(n) === rapi_(j); })[0];
+  if (lingkup === undefined) { ui.alert('Lingkup tugas tidak dikenal. Ketik nomor 1 sampai ' + nama.length + ', atau kosongkan.'); return null; }
+  const w = tanya_(judul, 'Wilayah binaan: nama kecamatan, pisahkan dengan koma.' + (lingkup === 'Pengawas SD' ? ' Isi dengan kecamatan binaan pengawas ini.' : '') + '\nKosongkan untuk seluruh kabupaten.');
+  if (w === null) return null;
+  const kec = bacaObjek_('kecamatan').map(function (k) { return k.nama; });
+  const wilayah = [], salah = [];
+  daftarWilayah(w).forEach(function (x) {
+    const cocok = kec.filter(function (k) { return rapi_(k) === rapi_(x); })[0];
+    if (cocok) { if (wilayah.indexOf(cocok) < 0) wilayah.push(cocok); } else salah.push(x);
+  });
+  if (salah.length) { ui.alert('Kecamatan tidak ada di tab Kecamatan: ' + salah.join(', ')); return null; }
+  return { lingkup: lingkup, wilayah: wilayah.join(', ') };
+}
+
+function ubahLingkup() {
+  pakaiAktif_();
+  const ui = SpreadsheetApp.getUi();
+  const username = tanya_('Ubah lingkup tugas', 'Username:');
+  if (username === null) return;
+  const p = cariPengguna_(username);
+  if (!p) return ui.alert('Username tidak ditemukan.');
+  if (p.peran === 'admin') return ui.alert('Admin selalu dapat melihat semua data. Lingkup tugas hanya berlaku untuk pimpinan dan operator.');
+  const l = tanyaLingkup_('Ubah lingkup tugas ' + p.username);
+  if (!l) return;
+  ubahBaris_('pengguna', 'username', p.username, { lingkup: l.lingkup, wilayah: l.wilayah });
+  catat_('spreadsheet', 'Ubah lingkup tugas', p.username + ': ' + (l.lingkup || 'semua data') + (l.wilayah ? ', ' + l.wilayah : ''));
+  ui.alert(p.username + ' sekarang: ' + (l.lingkup || 'semua data') + (l.wilayah ? ', wilayah ' + l.wilayah : ', seluruh kabupaten') + '.\nBerlaku pada permintaan data berikutnya.');
 }
 
 function aturUlangSandi() {

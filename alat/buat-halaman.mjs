@@ -38,6 +38,8 @@ const HALAMAN = [
   ['dasbor/simulasi/proyeksi', 'dasbor/simulasi-proyeksi', 'Proyeksi murid', 'dasbor', false],
   ['dasbor/tindak-lanjut', 'dasbor/tindak-lanjut', 'Tindak lanjut', 'dasbor', false],
   ['dasbor/laporan', 'dasbor/laporan', 'Laporan', 'dasbor', false, ['cetak']],
+  ['dasbor/pimpinan', 'dasbor/pimpinan', 'Sekilas untuk pimpinan', 'dasbor', false],
+  ['dasbor/input', 'dasbor/input', 'Input data', 'dasbor', false],
   ['dasbor/kualitas', 'dasbor/kualitas', 'Kualitas data', 'dasbor', false],
   ['dasbor/pengaturan', 'dasbor/pengaturan', 'Pengaturan', 'dasbor', false],
 ];

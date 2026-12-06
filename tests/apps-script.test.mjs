@@ -148,9 +148,9 @@ test('pengumuman yang tidak terbit tidak keluar', () => {
 
 test('rata-rata mutu kecamatan ditahan bila kurang dari tiga sekolah', () => {
   const { g } = siap();
-  const l = g.lembar.get('Mutu'), sek = g.lembar.get('Sekolah').d.filter((b) => b[2] === 'Seroja').map((b) => b[0]);
+  const l = g.lembar.get('Mutu'), sek = g.lembar.get('Sekolah').d.filter((b) => b[2] === 'Robatal').map((b) => b[0]);
   l.d = l.d.filter((b) => !sek.slice(2).includes(b[0]));
-  const r = g.get({ aksi: 'publik' }).isi.tabel.mutu_kecamatan.baris.find((b) => b[0] === 'Seroja' && b[1] === 2025);
+  const r = g.get({ aksi: 'publik' }).isi.tabel.mutu_kecamatan.baris.find((b) => b[0] === 'Robatal' && b[1] === 2025);
   assert.equal(r[4], 2); assert.equal(r[2], null); assert.equal(r[3], null);
 });
 
@@ -240,7 +240,7 @@ test('Periksa data menemukan kesalahan isian', () => {
   g.lembar.get('Sekolah').d[1][5] = 'Negri';
   g.ctx.periksaData();
   const m = g.lembar.get('Hasil Periksa').d.slice(1).map((b) => b[2]).join('\n');
-  assert.match(m, /berbeda dengan jumlah menurut tugas/);
+  assert.match(m, /berbeda dengan menurut tugas/);
   assert.match(m, /belum terdaftar di tab Sekolah/);
   assert.match(m, /Status harus salah satu dari/);
 });

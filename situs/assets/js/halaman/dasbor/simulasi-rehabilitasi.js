@@ -10,7 +10,7 @@ import { angka, persen, rupiah, rupiahRingkas } from '../../inti/format.js';
 const CARA = [['prioritas', 'Indeks prioritas tertinggi'], ['rusak', 'Ruang rusak berat terbanyak'], ['manfaat', 'Murid terdampak terbanyak per ruang']];
 let anggaran = 5e9, cara = 'prioritas';
 mulaiDasbor({
-  kunci: 'simulasi', judul: 'Simulasi kebijakan', tanya: 'Dengan anggaran tertentu, sekolah mana yang direhabilitasi lebih dulu dan seberapa jauh kondisi membaik?',
+  kunci: 'simulasi', sub: 'rehabilitasi', judul: 'Simulasi kebijakan', tanya: 'Dengan anggaran tertentu, sekolah mana yang direhabilitasi lebih dulu dan seberapa jauh kondisi membaik?',
   render(c) {
     const h = simulasiRehab(c.rows, c.a, anggaran, cara);
     const banding = CARA.map(([k, l]) => ({ l, h: simulasiRehab(c.rows, c.a, anggaran, k) }));

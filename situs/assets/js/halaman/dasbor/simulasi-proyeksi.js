@@ -7,7 +7,7 @@ import { proyeksiMurid, rombelMinimal, kebutuhanGuru } from '../../layanan/simul
 import { angka, persen } from '../../inti/format.js';
 
 mulaiDasbor({
-  kunci: 'simulasi', judul: 'Simulasi kebijakan', tanya: 'Berapa murid, rombel, guru, dan ruang kelas yang dibutuhkan tiga tahun ke depan?',
+  kunci: 'simulasi', sub: 'proyeksi', judul: 'Simulasi kebijakan', tanya: 'Berapa murid, rombel, guru, dan ruang kelas yang dibutuhkan tiga tahun ke depan?',
   render(c) {
     const riw = (kec) => c.riwayat.map((t) => { const ag = c.b.agregat(c.rowsTahun(t).filter((r) => !kec || r.kecamatan === kec)); return { tahun: t, kelas: ag.murid.kelas.map((k) => k.total), total: ag.murid.total }; }).filter((r) => r.total > 0);
     const p = proyeksiMurid(riw(), 3);

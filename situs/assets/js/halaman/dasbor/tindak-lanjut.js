@@ -25,13 +25,15 @@ mulaiDasbor({
     const dlg = $('#dlg', el);
     const ganti = (x) => { const i = c.b.tl.findIndex((y) => y.id === x.id); if (i < 0) c.b.tl.push(x); else c.b.tl[i] = x; };
     const isian = (k, l, v, x = '') => html`<div class="isian"><label for="t-${k}">${l}</label><input id="t-${k}" name="${k}" value="${v ?? ''}" ${x}></div>`;
-    const pilihan = (k, l, v) => html`<div class="isian"><label for="t-${k}">${l}</label><select id="t-${k}" name="${k}">${opsi(PILIHAN_TL[k].map((p) => [p, p]), v)}</select></div>`;
+    const pilihan = (k, l, v, daftar = PILIHAN_TL[k]) => html`<div class="isian"><label for="t-${k}">${l}</label><select id="t-${k}" name="${k}">${opsi(daftar.map((p) => [p, p]), v)}</select></div>`;
+    // Akun PJ hanya dapat memilih bidang dalam lingkupnya; server memeriksa ulang.
+    const bidangBoleh = (v) => PILIHAN_TL.bidang.filter((x) => !c.lingkup || c.lingkup.bidang === '*' || c.lingkup.bidang.includes(x) || x === v);
     const galat = (g) => { if (g.kode === 'SESI') { wajibMasuk(); return; } pasang($('#t-pesan', dlg), html`<p class="pesan galat">${g.kode ? g.message : 'Terjadi kesalahan. Coba lagi.'}</p>`); };
     const buka = (t) => {
       const lama = Boolean(t.id);
       pasang(dlg, html`<form method="dialog" id="tf"><h2 style="font-size:20px">${lama ? t.id : 'Tambah tindak lanjut'}</h2><div id="t-pesan" role="alert"></div>${isian('judul', 'Judul', t.judul, html`type="text" required maxlength="200"`)}
-        <div class="dua-kolom">${pilihan('bidang', 'Bidang', t.bidang ?? 'Sarpras')}${pilihan('prioritas', 'Prioritas', t.prioritas ?? 'Sedang')}${pilihan('status', 'Status', t.status ?? 'Baru')}</div>
-        <div class="dua-kolom">${isian('penanggung', 'Penanggung jawab', t.penanggung, html`type="text" maxlength="120"`)}${isian('tenggat', 'Tenggat', t.tenggat, html`type="date"`)}</div>
+        <div class="dua-kolom">${pilihan('bidang', 'Bidang', t.bidang ?? bidangBoleh()[0], bidangBoleh(t.bidang))}${pilihan('prioritas', 'Prioritas', t.prioritas ?? 'Sedang')}${pilihan('status', 'Status', t.status ?? 'Baru')}</div>
+        <div class="dua-kolom">${isian('penanggung', 'Penanggung jawab', t.penanggung ?? (lama ? '' : c.lingkup?.nama), html`type="text" maxlength="120"`)}${isian('tenggat', 'Tenggat', t.tenggat, html`type="date"`)}</div>
         <div class="dua-kolom"><div class="isian"><label for="t-kecamatan">Kecamatan</label><select id="t-kecamatan" name="kecamatan">${opsi([['', 'Semua'], ...c.b.kecamatan.map((k) => [k.nama, k.nama])], t.kecamatan ?? '')}</select></div>${isian('npsn', 'NPSN (bila satu sekolah)', t.npsn, html`type="text" inputmode="numeric" pattern="[0-9]{8}" title="8 angka" maxlength="8"`)}</div>
         <div class="isian"><label for="t-uraian">Uraian</label><textarea id="t-uraian" name="uraian" maxlength="4000">${t.uraian ?? ''}</textarea></div>
         ${lama ? html`<div><h3 style="font-size:16px;margin-bottom:8px">Catatan perkembangan</h3>${t.catatan.length ? html`<ul class="temuan">${t.catatan.map((k) => html`<li style="grid-template-columns:1fr"><div>${k.isi}<div class="redup kecil">${k.oleh}, ${waktu(k.pada)}</div></div></li>`)}</ul>` : html`<p class="redup">Belum ada catatan.</p>`}<div class="isian" style="margin-top:8px"><label for="t-catatan" class="sr">Catatan baru</label><textarea id="t-catatan" maxlength="2000" placeholder="Tulis perkembangan terbaru" style="min-height:64px"></textarea></div><p class="redup kecil" style="margin-top:8px">Dibuat ${t.dibuat_oleh}, ${waktu(t.dibuat_pada)}</p></div>` : ''}

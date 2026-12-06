@@ -12,8 +12,14 @@ const BERKAS = ['Kode', 'Akun', 'Data', 'Salinan', 'Menu'];
 const baca = (n) => readFileSync(resolve(FOLDER, n), 'utf8').replaceAll('\r\n', '\n');
 
 // Sidik jari kode dan skema. Dipakai memastikan Apps Script yang terpasang bukan versi lama.
+// Aturan validasi situs dipakai juga oleh Apps Script, disalin tanpa kata export.
+// Begitu pula aturan lingkup tugas akun.
+const salinSitus = (n) => readFileSync(resolve(FOLDER, '..', `situs/assets/js/inti/${n}.js`), 'utf8').replaceAll('\r\n', '\n').replace(/^export /gm, '');
+const validasiGs = () => salinSitus('validasi');
+const lingkupGs = () => salinSitus('lingkup');
+
 export const sidikSkema = () =>
-  createHash('sha256').update(JSON.stringify([SKEMA, PILIHAN_TL, ...BERKAS.map((n) => baca(`${n}.gs`))])).digest('hex').slice(0, 12);
+  createHash('sha256').update(JSON.stringify([SKEMA, PILIHAN_TL, validasiGs(), lingkupGs(), ...BERKAS.map((n) => baca(`${n}.gs`))])).digest('hex').slice(0, 12);
 
 export function isiSkemaGs() {
   const bawaan = [
@@ -30,7 +36,11 @@ const SKEMA = ${JSON.stringify(SKEMA, null, 1)};
 const PILIHAN_TL = ${JSON.stringify(PILIHAN_TL, null, 1)};
 
 const PENGATURAN_BAWAAN = ${JSON.stringify(bawaan, null, 1)};
-`;
+
+// ---- Aturan validasi, salinan dari situs/assets/js/inti/validasi.js ----
+${validasiGs()}
+// ---- Lingkup tugas akun, salinan dari situs/assets/js/inti/lingkup.js ----
+${lingkupGs()}`;
 }
 
 // Satu berkas gabungan supaya pemasangan cukup sekali tempel.

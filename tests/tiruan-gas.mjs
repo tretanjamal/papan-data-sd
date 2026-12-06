@@ -113,8 +113,9 @@ export function buatGas() {
       }
     },
     // Menjalankan menu Tambah pengguna dan mengembalikan sandi sementaranya.
-    tambahPengguna(username, nama, peran) {
+    tambahPengguna(username, nama, peran, lingkup = '', wilayah = '') {
       jawabUi.push(username, nama, peran);
+      if (peran !== 'admin') jawabUi.push(lingkup, wilayah);
       ctx.tambahPengguna();
       return pesanUi.at(-1).match(/\n\n(\S+)\n\n/)?.[1];
     },

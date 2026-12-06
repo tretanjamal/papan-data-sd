@@ -25,9 +25,9 @@ test('permintaan kedua hanya membaca Pengaturan, hasilnya identik', () => {
 });
 
 test('data lengkap dari salinan sama dengan pembacaan langsung', () => {
-  const g = siap(), a = polos(g.ctx.dataLengkap_(true).tabel), b = polos(g.ctx.dataLengkap_(false).tabel);
+  const g = siap(), a = polos(g.ctx.dataLengkap_(null, true).tabel), b = polos(g.ctx.dataLengkap_(null, false).tabel);
   assert.deepEqual(b, a);
-  assert.deepEqual(hitungBaca(g, () => g.ctx.dataLengkap_(false)).sort(), ['pengaturan', 'tindak_lanjut']);
+  assert.deepEqual(hitungBaca(g, () => g.ctx.dataLengkap_(null, false)).sort(), ['pengaturan', 'tindak_lanjut']);
 });
 
 test('edit manual langsung membuat salinan basi', () => {
@@ -38,9 +38,9 @@ test('edit manual langsung membuat salinan basi', () => {
 });
 
 test('tombol segarkan membaca ulang walau tidak ada onEdit (impor)', () => {
-  const g = siap(); g.ctx.dataLengkap_(false);
+  const g = siap(); g.ctx.dataLengkap_(null, false);
   g.lembar.get('Sekolah').d[1][1] = 'SD Impor';
-  assert.equal(g.ctx.dataLengkap_(true).tabel.sekolah.baris[0][1], 'SD Impor');
+  assert.equal(g.ctx.dataLengkap_(null, true).tabel.sekolah.baris[0][1], 'SD Impor');
 });
 
 test('salinan kedaluwarsa setelah satu jam', () => {
@@ -73,7 +73,7 @@ test('salinan tidak memuat akun dan log, tersembunyi, dan sel di bawah batas Goo
 });
 
 test('tindak lanjut selalu langsung, tidak lewat salinan', () => {
-  const g = siap(); g.ctx.dataLengkap_(false);
+  const g = siap(); g.ctx.dataLengkap_(null, false);
   g.ctx.tlSimpan_({ username: 'a', nama: 'A' }, { judul: 'Baru', bidang: 'Guru', prioritas: 'Tinggi', status: 'Baru' });
-  assert.equal(g.ctx.dataLengkap_(false).tabel.tindak_lanjut.baris.length, 1);
+  assert.equal(g.ctx.dataLengkap_(null, false).tabel.tindak_lanjut.baris.length, 1);
 });

@@ -54,7 +54,20 @@ Di spreadsheet: **Papan Data SD > Pengguna > Tambah pengguna**. Peran:
 
 - `admin`: semua, termasuk Pengaturan
 - `pimpinan`: melihat semua, membuat dan menghapus tindak lanjut
-- `operator`: melihat semua, membuat dan mengubah tindak lanjut
+- `operator`: melihat semua, mengisi data lewat Input data, membuat dan mengubah tindak lanjut
+
+Untuk pimpinan dan operator, menu lalu menanyakan **lingkup tugas** (penanggung jawab) dan **wilayah binaan**. Kosongkan keduanya untuk akses semua data. Server menyaring data sebelum dikirim, jadi akun berlingkup tidak dapat melihat data di luar lingkupnya walau membuka alamat halaman secara langsung.
+
+| Lingkup tugas | Melihat | Mengisi | Tindak lanjut |
+|---|---|---|---|
+| Seksi GTK | identitas sekolah, murid, guru | Guru | bidang Guru, atau yang ditugaskan ke Seksi GTK |
+| Seksi Sarpras SD | identitas sekolah, murid, ruang, fasilitas, program fisik | Ruang, Fasilitas, Program | bidang Sarpras, atau yang ditugaskan ke Seksi Sarpras SD |
+| Tim Manajemen BOSP | identitas sekolah, murid, BOS | BOS | bidang BOS, atau yang ditugaskan ke Tim Manajemen BOSP |
+| Pengawas SD | semua bidang, hanya sekolah di wilayah binaan | Mutu | semua bidang di wilayah binaan dan tingkat kabupaten |
+
+Wilayah binaan berisi nama kecamatan dipisah koma, misalnya `Robatal, Omben`, dan bisa dipakai untuk lingkup mana pun. Pengawas tanpa wilayah binaan melihat seluruh kabupaten. Ubah lingkup akun yang sudah ada lewat **Pengguna > Ubah lingkup tugas**. Perubahan berlaku pada permintaan data berikutnya. Admin selalu melihat semua data.
+
+Akun yang dibuat sebelum fitur ini belum punya kolom Lingkup Tugas dan Wilayah Binaan. Jalankan **1. Siapkan semua tab** sekali untuk menambahkan kedua kolom itu ke tab Pengguna.
 
 Sandi sementara tampil sekali. Sampaikan langsung kepada orangnya, jangan lewat grup. Sandi wajib diganti saat masuk pertama.
 

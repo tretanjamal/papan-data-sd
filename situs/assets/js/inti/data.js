@@ -6,6 +6,7 @@ import konfigurasi from '../../../konfigurasi.js';
 import { AKAR, jalur } from './dom.js';
 import { buatBasis } from '../layanan/rekap.js';
 import { hariIni } from './format.js';
+import { aturanLingkup, saringLingkup, bolehTl, npsnWilayah } from './lingkup.js';
 
 export const simulasi = !konfigurasi.apiUrl;
 const KUNCI_SESI = 'papan-sesi';
@@ -49,9 +50,9 @@ export async function masuk(username, sandi) {
   simpanSesi(h);
   return h.pengguna;
 }
-export function masukSimulasi(peran) {
-  const nama = { pimpinan: 'Kepala Bidang (simulasi)', operator: 'Operator (simulasi)', admin: 'Admin (simulasi)' }[peran];
-  simpanSesi({ token: null, pengguna: { username: peran, nama, peran, wajibGanti: false } });
+export function masukSimulasi(peran, lingkup = '', wilayah = []) {
+  const nama = lingkup ? `${lingkup} (simulasi)` : { pimpinan: 'Kepala Bidang (simulasi)', operator: 'Operator (simulasi)', admin: 'Admin (simulasi)' }[peran];
+  simpanSesi({ token: null, pengguna: { username: lingkup ? lingkup.toLowerCase().replace(/\W+/g, '-') : peran, nama, peran, lingkup, wilayah, wajibGanti: false } });
 }
 export async function gantiSandi(lama, baru) {
   const h = await api('gantiSandi', { lama, baru });
@@ -156,8 +157,13 @@ export async function muatLengkap({ paksa = false } = {}) {
       await tembolokTulis({ pemilik, pada: Date.now(), isi: d });
     }
   }
-  const b = { ...buatBasis(d.tabel), dibuat: d.dibuat, tautan: d.tautan ?? null };
-  b.tl = simulasi ? tlSimulasi() : b.T.tindak_lanjut.map((t) => ({ ...t, catatan: bacaCatatan(t.catatan) }));
+  // Server sudah menyaring menurut lingkup tugas akun. Sesi diperbarui bila admin mengubah lingkupnya.
+  const s = sesi();
+  if (d.pengguna && s && JSON.stringify(d.pengguna) !== JSON.stringify(s.pengguna)) simpanSesi({ ...s, pengguna: d.pengguna });
+  const a = aturanLingkup(d.pengguna ?? s?.pengguna);
+  const b = { ...buatBasis(saringLingkup(d.tabel, a)), dibuat: d.dibuat, tautan: a ? null : d.tautan ?? null, lingkup: a };
+  const nb = npsnWilayah(a, b.T.sekolah);
+  b.tl = simulasi ? tlSimulasi().filter((t) => bolehTl(a, t, nb)) : b.T.tindak_lanjut.map((t) => ({ ...t, catatan: bacaCatatan(t.catatan) }));
   return b;
 }
 const bacaCatatan = (s) => { try { return JSON.parse(s || '[]'); } catch { return []; } };
@@ -184,6 +190,20 @@ export async function tlHapus(id) {
   if (!simulasi) { await api('tlHapus', { id }); await tembolokHapus(); return; }
   tlTulis(tlSimulasi().filter((x) => x.id !== id));
 }
+// Menyimpan baris data ke satu tab, dikirim bertahap supaya tidak melewati batas Apps Script.
+// Mode simulasi: tidak ada yang dikirim; jumlahnya dihitung oleh pemanggil.
+export async function simpanData(modul, baris, kemajuan = () => {}) {
+  if (simulasi) throw new GalatApi('SIMULASI', 'Mode simulasi: data tidak disimpan. Sambungkan spreadsheet untuk menyimpan sungguhan.');
+  const hasil = { baru: 0, ubah: 0, sama: 0 };
+  for (let i = 0; i < baris.length; i += 400) {
+    const r = await api('simpan', { modul, baris: baris.slice(i, i + 400) });
+    hasil.baru += r.baru; hasil.ubah += r.ubah; hasil.sama += r.sama;
+    kemajuan(Math.min(baris.length, i + 400));
+  }
+  await tembolokHapus();
+  return hasil;
+}
+
 export async function simpanPengaturan(isi) {
   if (simulasi) throw new GalatApi('SIMULASI', 'Pengaturan tidak dapat disimpan dalam mode simulasi.');
   await api('pengaturan', { isi });
@@ -191,8 +211,8 @@ export async function simpanPengaturan(isi) {
 }
 
 const CONTOH_TL = [
-  { id: 'TL-261102-A1F0', judul: 'Rehabilitasi ruang kelas rusak berat Kecamatan Seroja', bidang: 'Sarpras', prioritas: 'Tinggi', status: 'Dikerjakan', penanggung: 'Seksi Sarpras SD', tenggat: '2026-12-15', uraian: 'Verifikasi lapangan dan susun usulan anggaran perubahan.', npsn: '', kecamatan: 'Seroja', dibuat_oleh: 'Kepala Bidang (simulasi)', dibuat_pada: '2026-11-02T09:12:00+07:00', selesai_pada: '', catatan: [{ isi: 'Survei 6 dari 10 sekolah selesai.', oleh: 'Operator (simulasi)', pada: '2026-11-19T14:20:00+07:00' }] },
+  { id: 'TL-261102-A1F0', judul: 'Rehabilitasi ruang kelas rusak berat Kecamatan Robatal', bidang: 'Sarpras', prioritas: 'Tinggi', status: 'Dikerjakan', penanggung: 'Seksi Sarpras SD', tenggat: '2026-12-15', uraian: 'Verifikasi lapangan dan susun usulan anggaran perubahan.', npsn: '', kecamatan: 'Robatal', dibuat_oleh: 'Kepala Bidang (simulasi)', dibuat_pada: '2026-11-02T09:12:00+07:00', selesai_pada: '', catatan: [{ isi: 'Survei 6 dari 10 sekolah selesai.', oleh: 'Operator (simulasi)', pada: '2026-11-19T14:20:00+07:00' }] },
   { id: 'TL-261105-B7C2', judul: 'Pemanggilan sekolah yang tidak melapor BOS tahap I', bidang: 'BOS', prioritas: 'Tinggi', status: 'Baru', penanggung: 'Tim Manajemen BOSP', tenggat: '2026-11-20', uraian: '', npsn: '', kecamatan: '', dibuat_oleh: 'Kepala Bidang (simulasi)', dibuat_pada: '2026-11-05T10:00:00+07:00', selesai_pada: '', catatan: [] },
   { id: 'TL-261011-C310', judul: 'Redistribusi guru PJOK antarkecamatan', bidang: 'Guru', prioritas: 'Sedang', status: 'Tertunda', penanggung: 'Seksi GTK', tenggat: '2027-01-31', uraian: 'Menunggu hasil analisis beban kerja dari BKPSDM.', npsn: '', kecamatan: '', dibuat_oleh: 'Operator (simulasi)', dibuat_pada: '2026-10-11T08:30:00+07:00', selesai_pada: '', catatan: [] },
-  { id: 'TL-260918-D4E8', judul: 'Pendampingan literasi sekolah kategori kurang', bidang: 'Mutu', prioritas: 'Sedang', status: 'Selesai', penanggung: 'Pengawas SD', tenggat: '2026-11-15', uraian: '', npsn: '', kecamatan: 'Kamboja', dibuat_oleh: 'Kepala Bidang (simulasi)', dibuat_pada: '2026-09-18T08:00:00+07:00', selesai_pada: '2026-11-12T15:00:00+07:00', catatan: [] },
+  { id: 'TL-260918-D4E8', judul: 'Pendampingan literasi sekolah kategori kurang', bidang: 'Mutu', prioritas: 'Sedang', status: 'Selesai', penanggung: 'Pengawas SD', tenggat: '2026-11-15', uraian: '', npsn: '', kecamatan: 'Karang Penang', dibuat_oleh: 'Kepala Bidang (simulasi)', dibuat_pada: '2026-09-18T08:00:00+07:00', selesai_pada: '2026-11-12T15:00:00+07:00', catatan: [] },
 ];

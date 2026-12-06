@@ -10,7 +10,7 @@ import { angka } from '../../inti/format.js';
 const JENIS = [['kelas', 'Guru kelas'], ['pai', 'Guru PAI'], ['pjok', 'Guru PJOK']];
 let jenis = 'kelas', km = 10, formasi = 0;
 mulaiDasbor({
-  kunci: 'simulasi', judul: 'Simulasi kebijakan', tanya: 'Berapa kekurangan guru yang bisa ditutup dengan pemindahan, dan berapa yang harus diusulkan sebagai formasi baru?',
+  kunci: 'simulasi', sub: 'guru', judul: 'Simulasi kebijakan', tanya: 'Berapa kekurangan guru yang bisa ditutup dengan pemindahan, dan berapa yang harus diusulkan sebagai formasi baru?',
   render(c) {
     const semua = JENIS.map(([k, l]) => ({ k, l, h: simulasiGuru(c.rows, k, km) })), h = semua.find((x) => x.k === jenis).h;
     const pro = proyeksiPensiun(c.ag, formasi);

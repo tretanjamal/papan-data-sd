@@ -52,3 +52,4 @@
 .skala { display: flex; align-items: center; gap: 2px; font-size: 13px; color: var(--tinta-2); flex-wrap: wrap; margin-top: 10px; }
 .skala i { width: 34px; height: 10px; }
 .skala span { margin: 0 8px; }
+.peta .cap-rekaan { position: absolute; left: 12px; bottom: 10px; margin: 0; padding: 5px 10px; font-size: 13px; font-weight: 600; background: var(--kuning); color: #231b00; border-radius: 4px; }

@@ -28,11 +28,12 @@ function doPost(e) {
     if (sesi.wajibGanti) throw galat_('GANTI_SANDI', 'Ganti sandi awal Anda sebelum melanjutkan.');
 
     switch (p.aksi) {
-      case 'data': return dataLengkap_(p.segar === true);
+      case 'data': return dataLengkap_(sesi, p.segar === true);
       case 'tlSimpan': return tlSimpan_(sesi, p.isi);
       case 'tlCatatan': return tlCatatan_(sesi, p.id, p.teks);
       case 'tlHapus': return tlHapus_(sesi, p.id);
       case 'pengaturan': return simpanPengaturan_(sesi, p.isi);
+      case 'simpan': return simpanData_(sesi, p.modul, p.baris);
       default: throw galat_('AKSI', 'Aksi tidak dikenal.');
     }
   });

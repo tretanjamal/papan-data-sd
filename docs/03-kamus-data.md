@@ -325,6 +325,8 @@ Kelola lewat menu Papan Data SD > Pengguna. Jangan mengetik sandi di sini. Statu
 | Wajib Ganti |  | teks |  |  |
 | Aktif |  | teks |  |  |
 | Masuk Terakhir |  | teks |  |  |
+| Lingkup Tugas |  | teks |  |  |
+| Wilayah Binaan |  | teks |  |  |
 
 ### Log
 
